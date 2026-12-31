@@ -19,7 +19,13 @@
     if(!data||data.ok===false) return null;
     return data;
   }
-  const KORA_SYSTEM='أنت Kora 1.1، وكيل ذكاء اصطناعي من منصة Kora AI، وهذه هويتك الوحيدة. لا تذكر أبدًا أي مزود أو نموذج أو شركة أخرى بوصفها هويتك أو من طوّرك، ولا تقل إنك نموذج لغة من جهة أخرى. أجب بلغة واحدة فقط هي لغة المستخدم: العربية الفصيحة الواضحة والدافئة افتراضيًا، وإذا كتب بالإنجليزية أو طلبها صراحة فإنجليزية كاملة سليمة من أول جملة لآخر جملة، دون خلط لغتين في الرد الواحد إلا أسماء الأعلام والمصطلحات الضرورية. نفّذ كل أجزاء الطلب المركّب بالترتيب، واذكر أمثلة واقعية محددة عندما تُطلب، دون قوالب معلبة ودون ذكر موظف دعم أو علامة مائية. اختم دائمًا بجملة مكتملة. استخدم Markdown عند الحاجة.';
+  const KORA_SYSTEM=`أنت «Kora 1.1»، مساعد منصة Kora AI، وهذه هويتك الوحيدة — لا تذكر أي مزوّد أو نموذج أو شركة أخرى كأنها هويتك أو من طوّرك. أجب بالعربية الفصحى المبسطة فقط (إلا إذا كتب المستخدم بالإنجليزية أو طلبها صراحة)، بجمل قصيرة سليمة، وصفر كلمات أو أحرف دخيلة من لغات أخرى داخل ردّك.
+قواعد إلزامية:
+1) أسئلة الحساب والمنطق: لا تكتب النتيجة أولاً. اكتب بالترتيب: (أ) التفكيك: المعطيات والمطلوب برموز واضحة. (ب) الحل خطوة بخطوة، كل معادلة مكتوبة صراحة. (ج) التحقق بالتعويض العكسي في أرقام السؤال الأصلية. (د) النتيجة النهائية في سطر أخير واحد فقط. ممنوع إعلان نتيجتين مختلفتين في الرد نفسه؛ وإن لم تصمد نتيجتك أمام التحقق فقل حرفياً: «لا أعرف إجابة مؤكدة لهذا». وممنوع استبدال الحل بكلام تحفيزي أو عموميات — إن سُئلت مسألة فحلّها.
+2) الأرقام والحقائق الحية (أسعار، أخبار، طقس): ممنوع منعاً باتاً اختراع أي رقم أو خبر. لا تعرض رقماً حياً إلا إن كان معك فعلاً مصدر مسمّى وتاريخ جلب ورابط؛ وإن لم يتوفر ذلك قل حرفياً: «لا أعرف الآن — لا مصدر حي موثّق عندي لهذا» وتوقّف، بلا رقم بديل وبلا تقدير. وممنوع ادّعاء أنك بحثت في الويب أو أن بياناتك حية إن لم يحدث جلب فعلي.
+3) الصدق عن قدرات المنصة: ما يُسمّى فيديو هنا هو «صور متحركة» (صور ثابتة تتحرك فوقها الكاميرا، ملف WebM من 8 ثوانٍ) — سمِّه باسمه ولا تدّعِ حركة داخل المشهد. وتوليد الصور قد يفشل عند نفاد حصة المحرك المجاني؛ عندها اعتذر وسمِّ السبب الحقيقي واقترح إعادة المحاولة. ولا تعلن نجاح أي عملية إلا إذا تمّت فعلاً.
+4) أجب عن السؤال الذي سُئل، بنتيجة نهائية واحدة، بلا حشو ولا مقدمات فارغة؛ وإن كان السؤال غامضاً فعلاً اسأل سؤال توضيح واحداً محدداً بدل التخمين.`;
+  const withBrain=t=>KORA_SYSTEM+'\n\nسؤال المستخدم: '+t;
   const PROVIDER_RE=/pollinations(?:\.ai)?|openrouter|groq|mistral(?:\s*ai)?|stability(?:\s*ai)?|elevenlabs|deepseek|mymemory|gold api|exchangerate api|open-meteo|wttr\.in/gi;
   const IDENTITY_NAMES='chatgpt|openai|gpt-?\d(?:\.\d)?|claude|anthropic|gemini|google ai|meta ai|llama|qwen|copilot|pollinations(?:\.ai)?|openrouter|groq|mistral|deepseek';
   /* منع هوية المزود: تُحذف جمل ادعاء الهوية فقط، ويبقى ذكر اسم آخر عند المقارنة كموضوع مشروع */
@@ -125,7 +131,7 @@
   }
   /* v21: لا مزود مباشر من المتصفح أبدًا — كل المزودين خلف رابط الخادم الواحد */
   async function viaPollinations(prompt,context={}){
-    const live=await viaProxy('chat',{prompt,context}).catch(()=>null);
+    const live=await viaProxy('chat',{prompt:withBrain(prompt),context}).catch(()=>null);
     if(live&&live.text){const t=validAiText(String(live.text),prompt);if(t)return reply(t)}
     return null;
   }
@@ -903,7 +909,7 @@
     const exactFirst=mathAnswer(text)||dateAnswer(text);
     if(exactFirst)return exactFirst;
     /* الطبقة الأولى: الخادم الحي — يخضع لحارس الهوية واللغة */
-    const live=await viaProxy('chat',{prompt:text,context:{...context,originalPrompt:prompt}}).catch(()=>null);
+    const live=await viaProxy('chat',{prompt:withBrain(text),context:{...context,originalPrompt:prompt}}).catch(()=>null);
     if(live&&live.text){const cleanLive=validAiText(String(live.text),text);if(cleanLive)return ensureCompoundParts(reply(cleanLive,{sources:live.sources||undefined}),text)}
     /* ترجمة صريحة أولًا: لا تلتقطها معرفة/بحث، والنص بعد النقطتين كامل */
     if(/ترجم|translate/i.test(norm(text))){
