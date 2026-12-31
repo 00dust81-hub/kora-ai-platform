@@ -305,6 +305,49 @@
     return null;
   }
 
+
+  /* ---------- حلول محلية مؤكدة (عقل الموظفين): مسائل كلامية وحقائق حية ---------- */
+  function animalAnswer(raw){
+    const s=clean(raw).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+    const p=norm(s);
+    if(!/(رووس|راس)/.test(p)||!/(ارجل|رجل)/.test(p))return null;
+    const LEGS={'دجاج':2,'ارانب':4,'خروف':4,'خراف':4,'غنم':4,'بقر':4,'بقره':4,'ابقار':4,'حصان':4,'احصنه':4,'فرس':4,'عنكبوت':8,'عناكب':8};
+    const DISP={'دجاج':'دجاجة','ارانب':'أرنباً','خروف':'خروفاً','خراف':'خروفاً','غنم':'غنماً','بقر':'بقرة','بقره':'بقرة','ابقار':'بقرة','حصان':'حصاناً','احصنه':'حصاناً','فرس':'فرساً','عنكبوت':'عنكبوتاً','عناكب':'عنكبوتاً'};
+    const found=Object.keys(LEGS).filter(a=>p.includes(a)).sort((x,y)=>p.indexOf(x)-p.indexOf(y));
+    const uniq=[];for(const a of found){if(!uniq.some(u=>LEGS[u]===LEGS[a]&&DISP[u]===DISP[a]))uniq.push(a)}
+    if(uniq.length<2)return null;
+    const A=uniq[0],B=uniq[1],la=LEGS[A],lb=LEGS[B];
+    if(la===lb)return null;
+    const grab=(words,rev)=>{let m=p.match(new RegExp('(?:'+words+')\\D{0,5}(\\d+)'));if(m)return +m[1];m=p.match(new RegExp('(\\d+)\\D{0,5}(?:'+words+')'));return m?+m[1]:null};
+    const H=grab('رووس|راس'),L=grab('ارجل|رجل');
+    if(H==null||L==null||H<=0||L<=0)return null;
+    const nb=(L-la*H)/(lb-la);
+    if(!Number.isInteger(nb)||nb<0)return null;
+    const na=H-nb;
+    if(na<0||na*la+nb*lb!==L||na+nb!==H)return null;
+    return reply(`التفكيك: ليكن عدد الـ${A} = س، وعدد الـ${B} = ص.\nالمعطيات: س + ص = ${H} (الرؤوس)، و${la}س + ${lb}ص = ${L} (الأرجل).\n\nالحل خطوة بخطوة:\n1. من المعادلة الأولى: س = ${H} − ص.\n2. بالتعويض في الثانية: ${la}(${H} − ص) + ${lb}ص = ${L} ← ${la*H} + ${lb-la}ص = ${L} ← ص = ${nb}.\n3. إذن س = ${H} − ${nb} = ${na}.\n\nالتحقق بالتعويض العكسي: الرؤوس ${na} + ${nb} = ${H} ✓ — الأرجل (${na} × ${la}) + (${nb} × ${lb}) = ${na*la} + ${nb*lb} = ${L} ✓.\n\n**النتيجة: ${na} ${DISP[A]} و${nb} ${DISP[B]}.**`);
+  }
+  function weekdayAnswer(raw){
+    const s=clean(raw).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+    const p=norm(s);
+    const DAYS=['الاحد','الاثنين','الثلاثاء','الاربعاء','الخميس','الجمعه','السبت'];
+    const DISP=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+    let start=-1;for(let i=0;i<7;i++){if(p.includes('اليوم '+DAYS[i])||p.includes('اليوم هو '+DAYS[i])){start=i;break}}
+    const m=p.match(/بعد\s*(\d+)\s*(?:يوم|ايام|أيام)/);
+    if(start<0||!m)return null;
+    const n=+m[1];if(n<=0)return null;
+    const q=Math.floor(n/7),r=n%7,res=(start+r)%7;
+    const steps=[`1. ${n} ÷ 7 = ${q} أسبوعاً كاملاً والباقي ${r}.`,`2. الأسابيع الكاملة (${q*7} يوماً) لا تغيّر اليوم: يبقى ${DISP[start]}.`];
+    if(r>0)steps.push(`3. نضيف الباقي: ${DISP[start]} + ${r} ${r===1?'يوم':'يومان'} = ${DISP[res]}.`);
+    return reply(`التفكيك: الأسبوع 7 أيام، واليوم يتكرر كل 7 أيام. المطلوب: باقي قسمة ${n} على 7.\n\nالحل خطوة بخطوة:\n${steps.join('\n')}\n\nالتحقق بالتعويض العكسي: ${q} × 7 = ${q*7}، و${q*7} + ${r} = ${n} ✓.\n\n**النتيجة: ${DISP[res]}.**`);
+  }
+  function liveFactGuard(raw){
+    const p=norm(raw);
+    if(/سعر الذهب|اسعار الذهب/.test(p)&&/اليوم|الان|حاليا|عالميا|اونصه|للاونصه|دولار/.test(p))
+      return reply('لا أعرف الآن — لا مصدر حي موثّق عندي لهذا.\n\nلا أملك قناة جلب حية تعمل في هذه اللحظة، ولن أخمّن رقماً. تحقّق من السعر اللحظي في موقع أسعار معادن معروف أو تطبيق بنكك، وسيظهر لك هناك مع مصدره ووقته.');
+    return null;
+  }
+
   /* ---------- knowledge ---------- */
   const KB=[
     [/الذكاء الاصطناعي|ذكاء اصطناعي/, 'الذكاء الاصطناعي هو قدرة الأنظمة الحاسوبية على أداء مهام تحتاج عادةً إلى ذكاء بشري، مثل فهم اللغة، والتعرّف على الصور، واتخاذ القرارات، وتوليد النصوص. يتعلّم النموذج من كميات كبيرة من البيانات فيكتشف الأنماط، ثم يستخدمها للتنبؤ أو الإنتاج. قوته في السرعة ومعالجة كمّ هائل من المعلومات، وحدوده أنه قد يخطئ بثقة، لذلك تبقى مراجعة الإنسان مهمة في القرارات الحساسة.'],
@@ -878,7 +921,7 @@
   function localText(raw){
     const text=understandText(raw);
     if(!text)return 'اكتب لي سؤالك أو طلبك وسأبدأ فورًا.';
-    const sync=smallTalk(text)||englishAnswer(text)||compoundAnswer(text)||mathAnswer(text)||dateAnswer(text)||knowledgeAnswer(text)||codeAnswer(text)||writingAnswer(text)||summaryAnswer(text)||rewriteAnswer(text);
+    const sync=smallTalk(text)||englishAnswer(text)||compoundAnswer(text)||mathAnswer(text)||dateAnswer(text)||animalAnswer(text)||weekdayAnswer(text)||liveFactGuard(text)||knowledgeAnswer(text)||codeAnswer(text)||writingAnswer(text)||summaryAnswer(text)||rewriteAnswer(text);
     if(sync)return sync.text;
     if(/ترجم|translate/i.test(norm(text))){
       const parts=translationParts(text);
@@ -906,7 +949,7 @@
     /* مرحبا وأخواتها: محلي فوري من Kora، لا خادم ولا مزود ولا انتظار */
     const instant=instantLocal(text);
     if(instant)return instant;
-    const exactFirst=mathAnswer(text)||dateAnswer(text);
+    const exactFirst=mathAnswer(text)||dateAnswer(text)||animalAnswer(text)||weekdayAnswer(text)||liveFactGuard(text);
     if(exactFirst)return exactFirst;
     /* الطبقة الأولى: الخادم الحي — يخضع لحارس الهوية واللغة */
     const live=await viaProxy('chat',{prompt:withBrain(text),context:{...context,originalPrompt:prompt}}).catch(()=>null);
