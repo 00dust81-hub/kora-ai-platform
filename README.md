@@ -32,3 +32,13 @@ DEEPSEEK_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY, ANTHROPIC_API_KEY, TOGETHER_AP
 CEREBRAS_API_KEY, SAMBANOVA_API_KEY, FIREWORKS_API_KEY, COHERE_API_KEY, XAI_API_KEY,
 PERPLEXITY_API_KEY, HUGGINGFACE_API_KEY, STABILITY_API_KEY, ELEVENLABS_API_KEY, ELEVENLABS_VOICE_ID.
 Never put keys in GitHub, browser code, or chat. Missing secret = provider skipped automatically.
+
+## v22 — video reliability fix
+- Server image generation walks backup engines (optional Stability / Cloudflare Workers AI /
+  Hugging Face / Pollinations key secrets, then two free server-side routes/models), validates
+  real image bytes, and retries a second round with a new seed.
+- Cinema keeps successful scenes and retries only the fallen scene (4 rounds, fresh seed).
+- Rejected scene promises are evicted from cache, so repeating a request retries for real.
+- Real error (including rate-limit) is shown instead of a generic reply.
+- Honest limit: output remains 3 AI scenes animated as an 8s WebM; true photographic
+  video still needs a separate video provider/key.

@@ -81,25 +81,69 @@ async function chat(payload:any){
  throw new Error(`502 ${last}`);
 }
 function toBase64(buf:ArrayBuffer){const b=new Uint8Array(buf);let s="";for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode(...b.subarray(i,i+32768));return btoa(s)}
+const sleepMs=(ms:number)=>new Promise(r=>setTimeout(r,ms));
+async function imageResult(r:Response,engine:string){
+ if(!r.ok){const body=(await r.text().catch(()=>"")).slice(0,180);throw new Error(`${r.status===429||r.status===402?"IMAGE_RATE_LIMIT":"IMAGE_ENGINE"}:${engine} HTTP ${r.status} ${body}`)}
+ const ct=(r.headers.get("content-type")||"").split(";")[0].trim().toLowerCase();
+ const buf=await r.arrayBuffer();
+ if(!ct.startsWith("image/")||buf.byteLength<5000)throw new Error(`IMAGE_INVALID:${engine} returned ${ct||"unknown"} ${buf.byteLength} bytes`);
+ return{ok:true,live:true,provider:"Kora 1.1",engine,dataUrl:`data:${ct};base64,${toBase64(buf)}`};
+}
 async function image(payload:any){
  const prompt=String(payload?.prompt||"").slice(0,1600);const style=String(payload?.style||"cinematic");
- const key=Deno.env.get("STABILITY_API_KEY");
- if(key){
+ const w=Math.min(2048,Math.max(256,Number(payload?.width)||1344)),h=Math.min(2048,Math.max(256,Number(payload?.height)||768));
+ const baseSeed=Number(payload?.seed)||Math.floor(Math.random()*1e9);
+ const fullPrompt=`${prompt}, photorealistic, ultra detailed, sharp focus, professional photography, no text, no watermark`;
+ const attempts:{engine:string;run:(seed:number)=>Promise<any>}[]=[];
+ const stabilityKey=Deno.env.get("STABILITY_API_KEY");
+ if(stabilityKey)attempts.push({engine:"image-engine-1",run:async()=>{
   const presets:Record<string,string>={cinematic:"cinematic",golden:"photographic",night:"neon-punk",mono:"line-art",soft:"photographic",vivid:"enhance"};
-  const f=new FormData();f.append("prompt",`${prompt}, ultra detailed, photorealistic, sharp focus, professional photography, 8k quality`);
+  const f=new FormData();f.append("prompt",fullPrompt);
   f.append("negative_prompt","blurry, low quality, distorted, deformed, watermark, text, logo, cartoon, illustration");
   f.append("aspect_ratio",String(payload?.ratio||"16:9"));f.append("style_preset",presets[style]||"cinematic");f.append("output_format","png");
   const model=Deno.env.get("STABILITY_MODEL")||"core";
-  const r=await fetchT(`https://api.stability.ai/v2beta/stable-image/generate/${model}`,{method:"POST",headers:{Authorization:`Bearer ${key}`,Accept:"image/*"},body:f},60000);
-  if(r.ok)return{ok:true,live:true,provider:"Kora 1.1",dataUrl:`data:image/png;base64,${toBase64(await r.arrayBuffer())}`};
+  return imageResult(await fetchT(`https://api.stability.ai/v2beta/stable-image/generate/${model}`,{method:"POST",headers:{Authorization:`Bearer ${stabilityKey}`,Accept:"image/*"},body:f},60000),"image-engine-1");
+ }});
+ const cfAccount=Deno.env.get("CLOUDFLARE_ACCOUNT_ID"),cfToken=Deno.env.get("CLOUDFLARE_API_TOKEN");
+ if(cfAccount&&cfToken)attempts.push({engine:"image-engine-2",run:async()=>{
+  const model=Deno.env.get("CLOUDFLARE_IMAGE_MODEL")||"@cf/black-forest-labs/flux-1-schnell";
+  const r=await fetchT(`https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(cfAccount)}/ai/run/${model}`,{method:"POST",headers:{Authorization:`Bearer ${cfToken}`,"Content-Type":"application/json"},body:JSON.stringify({prompt:fullPrompt,width:w,height:h,steps:4})},90000);
+  if(!r.ok)return imageResult(r,"image-engine-2");
+  const ct=(r.headers.get("content-type")||"").toLowerCase();
+  if(ct.includes("application/json")){const d=await r.json();const b64=d?.result?.image||d?.image;if(!b64||b64.length<5000)throw new Error("IMAGE_INVALID:image-engine-2 empty image");return{ok:true,live:true,provider:"Kora 1.1",engine:"image-engine-2",dataUrl:`data:image/png;base64,${b64}`}}
+  return imageResult(r,"image-engine-2");
+ }});
+ const hfKey=Deno.env.get("HUGGINGFACE_API_KEY")||Deno.env.get("HF_TOKEN");
+ if(hfKey)attempts.push({engine:"image-engine-3",run:async()=>{
+  const model=Deno.env.get("HUGGINGFACE_IMAGE_MODEL")||"black-forest-labs/FLUX.1-schnell";
+  return imageResult(await fetchT(`https://router.huggingface.co/hf-inference/models/${model}`,{method:"POST",headers:{Authorization:`Bearer ${hfKey}`,"Content-Type":"application/json"},body:JSON.stringify({inputs:fullPrompt,parameters:{width:w,height:h}})},90000),"image-engine-3");
+ }});
+ const pollKey=Deno.env.get("POLLINATIONS_API_KEY");
+ if(pollKey)attempts.push({engine:"image-engine-4",run:async(seed:number)=>{
+  const url=`https://gen.pollinations.ai/image/${encodeURIComponent(fullPrompt)}?width=${w}&height=${h}&seed=${seed}&nologo=true`;
+  return imageResult(await fetchT(url,{headers:{Authorization:`Bearer ${pollKey}`}},90000),"image-engine-4");
+ }});
+ // Two independent free server-side routes/models. Browser never sees provider details.
+ attempts.push({engine:"image-engine-5",run:async(seed:number)=>{
+  const url=`https://image.pollinations.ai/prompt/${encodeURIComponent(fullPrompt)}?width=${w}&height=${h}&nologo=true&private=true&enhance=true&seed=${seed}`;
+  return imageResult(await fetchT(url,{},90000),"image-engine-5");
+ }});
+ attempts.push({engine:"image-engine-6",run:async(seed:number)=>{
+  const url=`https://image.pollinations.ai/prompt/${encodeURIComponent(fullPrompt)}?width=${w}&height=${h}&model=turbo&nologo=true&private=true&seed=${seed}`;
+  return imageResult(await fetchT(url,{},90000),"image-engine-6");
+ }});
+ const errors:string[]=[];
+ // Round 1: every engine once. Round 2: free/keyed engines again with a NEW seed,
+ // so one rate-limited scene never poisons the whole video or a repeated request.
+ for(let round=0;round<2;round++){
+  for(let i=0;i<attempts.length;i++){
+   if(round||i)await sleepMs(round?6000:1200);
+   try{const out=await attempts[i].run(baseSeed+round*7919+i*104729);return{...out,attempts:errors.length+1}}
+   catch(e){errors.push(String((e as Error)?.message||e))}
+  }
  }
- // free server-side fallback: browser never sees the provider
- const w=Number(payload?.width)||1344,h=Number(payload?.height)||768,seed=Number(payload?.seed)||Math.floor(Math.random()*1e9);
- const url=`https://image.pollinations.ai/prompt/${encodeURIComponent(prompt+", photorealistic, ultra detailed, no text, no watermark")}?width=${w}&height=${h}&nologo=true&private=true&enhance=true&seed=${seed}`;
- const r=await fetchT(url,{},90000);
- if(!r.ok)throw new Error(`502 image engine ${r.status}`);
- const ct=r.headers.get("content-type")||"image/jpeg";
- return{ok:true,live:true,provider:"Kora 1.1",dataUrl:`data:${ct};base64,${toBase64(await r.arrayBuffer())}`};
+ const rate=errors.some(e=>e.includes("IMAGE_RATE_LIMIT")||/HTTP (402|429)/.test(e));
+ throw new Error(`${rate?"IMAGE_RATE_LIMIT":"IMAGE_FAILED"}:تعذر توليد الصورة بعد تجربة ${errors.length} محاولات على محركات احتياطية. ${rate?"محرك الصور عند حد المعدل المؤقت؛ انتظر دقيقة ثم أعد الطلب.":""} آخر خطأ: ${errors[errors.length-1]||"unknown"}`);
 }
 async function voice(payload:any){
  const key=Deno.env.get("ELEVENLABS_API_KEY"),vid=Deno.env.get("ELEVENLABS_VOICE_ID");
@@ -114,7 +158,7 @@ function health(){
  return{ok:true,server:"Kora AI — one link, 16 providers",live:true,
   message:withKeys?`Kora server live: ${withKeys} keyed provider(s) + free fallback`:"Kora server live on free fallback; add provider secrets in Supabase to enable keyed providers",
   providersTotal:16,providersWithKeys:withKeys,providers,
-  imageConfigured:true,imageKeyConfigured:!!Deno.env.get("STABILITY_API_KEY"),
+  imageConfigured:true,imageKeyConfigured:!!Deno.env.get("STABILITY_API_KEY"),imageEngines:2+(Deno.env.get("STABILITY_API_KEY")?1:0)+((Deno.env.get("CLOUDFLARE_ACCOUNT_ID")&&Deno.env.get("CLOUDFLARE_API_TOKEN"))?1:0)+((Deno.env.get("HUGGINGFACE_API_KEY")||Deno.env.get("HF_TOKEN"))?1:0)+(Deno.env.get("POLLINATIONS_API_KEY")?1:0),
   voiceConfigured:!!(Deno.env.get("ELEVENLABS_API_KEY")&&Deno.env.get("ELEVENLABS_VOICE_ID")),
   kinds:["health","chat","image","voice"]};
 }
@@ -134,5 +178,5 @@ Deno.serve(async req=>{
   if(kind==="image")return json(req,await image(payload));
   if(kind==="voice")return json(req,await voice(payload));
   return json(req,{ok:false,message:"501 unknown kind; use health|chat|image|voice"},501);
- }catch(e){const m=String((e as Error)?.message||e);return json(req,{ok:false,message:m},m.startsWith("503")?503:502)}
+ }catch(e){const m=String((e as Error)?.message||e);const status=m.startsWith("IMAGE_RATE_LIMIT")?429:m.startsWith("503")?503:502;return json(req,{ok:false,code:m.split(":")[0],message:m},status)}
 });
