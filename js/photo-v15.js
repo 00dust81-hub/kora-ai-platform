@@ -224,7 +224,8 @@ const cache=new Map();
 function uniformPick(list,seed){
   if(!list.length)return null;
   const top=list.filter(x=>x.score>=list[0].score-30).slice(0,24);
-  return top[seedNum(seed+'|pick|'+top.length)%top.length];
+  let idx;try{const a=new Uint32Array(1);crypto.getRandomValues(a);idx=a[0]%top.length}catch(e){idx=Math.floor(Math.random()*top.length)}
+  return top[idx]; // عشوائي تشفيري فعلي: لا نفس أول ناتج لكل مستخدم
 }
 async function fetchPhotos(prompt,seed='',count=3){
   const q=queryFor(prompt);
@@ -271,8 +272,7 @@ const VIDEO_BAD=/\b(ice|arctic|cira|nolabels|satellite|nasa|svs\d*|sea level|glo
 const VIDEO_POOLS=[
  [/أمواج|امواج|موج|بحر|شاطئ|شاطي/,[
   {title:'Ocean waves at Lækjavik beach, Iceland',url:'https://upload.wikimedia.org/wikipedia/commons/9/9b/Ocean_waves_at_L%C3%A6kjavik_beach%2C_Iceland.webm',poster:'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Ocean_waves_at_L%C3%A6kjavik_beach%2C_Iceland.webm/960px-Ocean_waves_at_L%C3%A6kjavik_beach%2C_Iceland.webm.jpg',width:1920,height:1080,size:2200000,mime:'video/webm',license:'CC BY 3.0',author:'',source:'Wikimedia Commons',index:0,priority:26},
-  {title:'Strong waves at White Crest Beach',url:'https://upload.wikimedia.org/wikipedia/commons/8/87/Strong_waves_from_hurricane_Erin_at_white_crest_beach%2C_Wellfleet%2C_MA_august_22%2C_2025.webm',poster:'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Strong_waves_from_hurricane_Erin_at_white_crest_beach%2C_Wellfleet%2C_MA_august_22%2C_2025.webm/960px-Strong_waves_from_hurricane_Erin_at_white_crest_beach%2C_Wellfleet%2C_MA_august_22%2C_2025.webm.jpg',width:1920,height:1080,size:18500000,mime:'video/webm',license:'CC BY 4.0',author:'',source:'Wikimedia Commons',index:1},
-  {title:'Ocean in Sommaroy',url:'https://upload.wikimedia.org/wikipedia/commons/5/5d/Ocean_in_Sommaroy.webm',poster:'https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Ocean_in_Sommaroy.webm/960px-Ocean_in_Sommaroy.webm.jpg',width:1920,height:1080,size:2900000,mime:'video/webm',license:'CC0',author:'',source:'Wikimedia Commons',index:2}]],
+  {title:'Strong waves at White Crest Beach',url:'https://upload.wikimedia.org/wikipedia/commons/8/87/Strong_waves_from_hurricane_Erin_at_white_crest_beach%2C_Wellfleet%2C_MA_august_22%2C_2025.webm',poster:'https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Strong_waves_from_hurricane_Erin_at_white_crest_beach%2C_Wellfleet%2C_MA_august_22%2C_2025.webm/960px-Strong_waves_from_hurricane_Erin_at_white_crest_beach%2C_Wellfleet%2C_MA_august_22%2C_2025.webm.jpg',width:1920,height:1080,size:18500000,mime:'video/webm',license:'CC BY 4.0',author:'',source:'Wikimedia Commons',index:1},]],
  [/مدينة|مدينه/,[
   {title:'Toronto Skyline',url:'https://upload.wikimedia.org/wikipedia/commons/9/94/Toronto_Skyline.webm',poster:'https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Toronto_Skyline.webm/960px-Toronto_Skyline.webm.jpg',width:1920,height:1080,size:2300000,mime:'video/webm',license:'CC BY 4.0',author:'',source:'Wikimedia Commons',index:0}]],
  [/غروب|شروق/,[
