@@ -51,19 +51,24 @@
     return {provider:'Kora 1.1',text:`فهمت طلبك: «${t}».\n\nسأتعامل معه بهذه الطريقة:\n1. أحدد النتيجة المطلوبة بدقة.\n2. أجمع المعلومات الناقصة دون تعطيل التنفيذ.\n3. أنفذ الخطوات بالترتيب مع بديل عند تعطل أي مزود.\n4. أتحقق من النتيجة قبل تسليمها.\n\nهذه نسخة تجريبية تفاعلية؛ عند ربط الخادم الحي ستأتي الإجابات مباشرة من Kora 1.1.`};
   }
   async function chat(prompt,context={}){
-    const live=await viaProxy('chat',{prompt,context}).catch(()=>null);
+    let support=null;
+    const live=await viaProxy('chat',{prompt,context}).catch(e=>{support=window.KoraStaff?.recordApiError(e,'chat');return null});
     if(live) return live;
     await wait(650);
-    return simulatedChat(prompt,context);
+    const fallback=simulatedChat(prompt,context);
+    if(support)fallback.support=support;
+    return fallback;
   }
   async function generate(kind,payload={}){
-    const live=await viaProxy(kind,payload).catch(()=>null);
+    let support=null;
+    const liveKind=kind==='image'?'image':kind==='voice'?'voice':null;
+    const live=liveKind?await viaProxy(liveKind,payload).catch(e=>{support=window.KoraStaff?.recordApiError(e,kind);return null}):null;
     if(live) return live;
     await wait(500);
-    return {simulated:true,kind,payload,provider:'Kora 1.1'};
+    return {simulated:true,kind,payload,provider:'Kora 1.1',support};
   }
   async function testProvider(id){
-    const live=await viaProxy('health',{provider:id}).catch(()=>null);
+    const live=await viaProxy('health',{provider:id}).catch(e=>{window.KoraStaff?.recordApiError(e,'health');return null});
     if(live) return live;
     await wait(450);
     return {ok:true,simulated:true,message:'الواجهة جاهزة؛ الربط الحي يحتاج خادم مفاتيح آمنًا.'};

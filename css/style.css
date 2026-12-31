@@ -58,3 +58,9 @@ textarea{resize:none!important}
  .extensions-btn{gap:6px;padding:0 11px;font-size:13px}
  .kora-capsule{padding:0 13px}
 }
+
+/* Kora v4 staff */
+.staff-card{position:relative}
+.staff-card .card-foot{flex-wrap:wrap}
+.staff-card a.mini-btn{text-decoration:none}
+@media(max-width:760px){.staff-card .card-foot .mini-btn{flex:1;justify-content:center}}
