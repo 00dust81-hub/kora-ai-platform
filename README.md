@@ -20,3 +20,15 @@
 - v15: منع تكرار فعلي ومطابقة صارمة — هوية قانونية للمصدر وسجل دائم يستبعد أي مصدر مستخدم (بكل صيغ رابطه)، لا رجوع أبدًا لمصدر مستخدم أو خارج الوصف (الاحتياطي مشهد مولّد فريد)، المرشح يجب أن يحقق كل مفاهيم الوصف معًا (مدينة+بحر+غروب، أمواج تعني موجًا فعليًا)، اختيار موحّد بلا هيمنة مصدر مفضل، جلب واحد للصورة وحفظ مصدرها مع الرسالة فلا تتغير عند إعادة الرسم.
 
 - v16: توليد داخلي فقط — فريق Kora يولّد كل صورة وفيديو من الصفر داخل المنصة ببذرة فريدة، لا مكتبات ولا وسائط جاهزة ولا جلب خارجي للوسائط، وعناصر المشهد نفسها تتحرك دون حركة كاميرا. منع تكرار الكلام مرتين في الردود، بحث ويب حقيقي متعدد المصادر (ذهب/عملات/طقس/موسوعة/أخبار حية مع روابط)، ووكلاء ينفذون المهام فعليًا مع فحص أمن وجودة وتسجيل حالة المهمة.
+
+## Kora server — one link, 16 providers (v21)
+Server URL: https://zstuswkvrkceyagjhccl.supabase.co/functions/v1/kora-proxy
+POST {"kind":"health"} | {"kind":"chat","payload":{"prompt":"..."}} | {"kind":"image","payload":{"prompt":"..."}} | {"kind":"voice","payload":{"text":"..."}}
+Providers in fallback order: OpenRouter, Groq, Mistral AI, DeepSeek, OpenAI, Google Gemini,
+Anthropic Claude, Together AI, Cerebras, SambaNova, Fireworks AI, Cohere, xAI Grok,
+Perplexity, Hugging Face, free fallback (no key).
+Keys ONLY as Supabase Edge Function secrets: OPENROUTER_API_KEY, GROQ_API_KEY, MISTRAL_API_KEY,
+DEEPSEEK_API_KEY, OPENAI_API_KEY, GEMINI_API_KEY, ANTHROPIC_API_KEY, TOGETHER_API_KEY,
+CEREBRAS_API_KEY, SAMBANOVA_API_KEY, FIREWORKS_API_KEY, COHERE_API_KEY, XAI_API_KEY,
+PERPLEXITY_API_KEY, HUGGINGFACE_API_KEY, STABILITY_API_KEY, ELEVENLABS_API_KEY, ELEVENLABS_VOICE_ID.
+Never put keys in GitHub, browser code, or chat. Missing secret = provider skipped automatically.
