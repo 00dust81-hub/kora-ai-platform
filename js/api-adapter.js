@@ -61,11 +61,11 @@
   }
   async function generate(kind,payload={}){
     let support=null;
-    const liveKind=kind==='image'?'image':kind==='voice'?'voice':null;
+    const liveKind=null; /* v6: image/video/motion generated internally in-browser (Canvas/WebM), no external media API */
     const live=liveKind?await viaProxy(liveKind,payload).catch(e=>{support=window.KoraStaff?.recordApiError(e,kind);return null}):null;
     if(live) return live;
     await wait(500);
-    return {simulated:true,kind,payload,provider:'Kora 1.1',support};
+    return {simulated:true,internal:true,kind,payload,provider:'Kora 1.1 — توليد داخلي',support};
   }
   async function testProvider(id){
     const live=await viaProxy('health',{provider:id}).catch(e=>{window.KoraStaff?.recordApiError(e,'health');return null});

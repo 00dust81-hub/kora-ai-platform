@@ -8,7 +8,7 @@ const ICONS={
 home:'<path d="M4 11 12 4l8 7v9h-6v-6H10v6H4z"/>',chat:'<path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/>',grid:'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',plug:'<path d="M9 3v6M15 3v6M7 9h10v3a5 5 0 0 1-10 0zM12 17v4"/>',laptop:'<rect x="5" y="5" width="14" height="10" rx="2"/><path d="M3 19h18l-2-4H5z"/>',folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',shield:'<path d="M12 3 5 6v5c0 5 3 8 7 10 4-2 7-5 7-10V6z"/><path d="m9 12 2 2 4-4"/>',plus:'<path d="M12 5v14M5 12h14"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',send:'<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',paperclip:'<path d="m21 12-8.5 8.5a5 5 0 0 1-7-7L14 5a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 8"/>',image:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m5 19 5-5 3 3 3-3 3 3"/>',video:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/>',doc:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',code:'<path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 4l-4 16"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',palette:'<path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s1-2 2.5-2H19a2 2 0 0 0 2-2c0-6.6-4-12-9-12z"/><circle cx="8" cy="10" r="1"/><circle cx="12" cy="7" r="1"/><circle cx="16" cy="10" r="1"/>',brain:'<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 3 3zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-3 3zM12 4v16"/>',spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',database:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',languages:'<path d="M4 5h9M8 3v2c0 5-3 9-6 11M6 8c2 4 6 7 10 8M13 21l4-9 4 9M15 17h4"/>',eye:'<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',wand:'<path d="m6 18 9-9M15 4l.7 1.8L17.5 6.5l-1.8.7L15 9l-.7-1.8L12.5 6.5l1.8-.7zM20 11l.5 1.2 1.2.5-1.2.5L20 14.5l-.5-1.3-1.2-.5 1.2-.5z"/>',film:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 10h4M3 14h4M17 10h4M17 14h4"/>',audio:'<path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/>',music:'<path d="M9 18V5l10-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',captions:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 12h4M13 12h4M7 16h7"/>',slides:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 21h8M7 12l3-3 3 2 4-4"/>',table:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16M15 4v16"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/>',users:'<circle cx="9" cy="8" r="3"/><path d="M3 20c1-3 3-5 6-5s5 2 6 5M16 5a3 3 0 0 1 0 6M18 15c2 1 3 2 3 5"/>',check:'<path d="m4 12 5 5L20 6"/>',note:'<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h6M9 16h6"/>',file:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/>',form:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>',github:'<path d="M9 19c-4 1-4-2-6-3M12 3a9 9 0 0 0-3 17.5c.5.1.7-.2.7-.5v-2c-3 .6-3.6-1.4-3.6-1.4-.5-1.2-1.2-1.5-1.2-1.5-1-.7.1-.7.1-.7 1.1.1 1.7 1.1 1.7 1.1 1 1.7 2.6 1.2 3.2.9.1-.7.4-1.2.7-1.5-2.5-.3-5-1.2-5-5.5 0-1.2.4-2.2 1.1-3-.1-.3-.5-1.4.1-2.9 0 0 .9-.3 3 1.1a10 10 0 0 1 5.4 0c2.1-1.4 3-1.1 3-1.1.6 1.5.2 2.6.1 2.9.7.8 1.1 1.8 1.1 3 0 4.3-2.6 5.2-5 5.5.4.3.7 1 .7 2v3c0 .3.2.6.7.5A9 9 0 0 0 12 3z"/>',drive:'<path d="m8 4 4-1 8 13-3 5H7L3 14z"/><path d="M3 14h17M8 4l6 17M20 16 12 3"/>',cart:'<circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/><path d="M3 4h2l2 12h11l2-8H6"/>',card:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',bug:'<rect x="8" y="7" width="8" height="12" rx="4"/><path d="M12 7V4M8 10H4M8 15H4M16 10h4M16 15h4M9 4l3 3 3-3"/>',api:'<path d="M8 7h8M8 12h8M8 17h5"/><rect x="4" y="3" width="16" height="18" rx="2"/>',bolt:'<path d="M13 2 4 14h6l-1 8 9-12h-6z"/>',browser:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/>',megaphone:'<path d="m3 11 14-6v14L3 13zM7 13v6a2 2 0 0 0 4 0v-4"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',headset:'<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="7" rx="2"/><rect x="17" y="13" width="4" height="7" rx="2"/><path d="M19 20a4 4 0 0 1-4 2h-2"/>',wallet:'<path d="M4 7a2 2 0 0 1 2-2h13v3H6a2 2 0 0 0 0 4h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2z"/><circle cx="17" cy="15" r="1"/>',scale:'<path d="M12 3v18M7 21h10M12 6 6 8l6-2 6 2zM6 8l-3 6a4 4 0 0 0 6 0zM18 8l-3 6a4 4 0 0 0 6 0z"/>',book:'<path d="M5 4a2 2 0 0 1 2-2h12v18H7a2 2 0 0 0-2 2z"/><path d="M5 20a2 2 0 0 1 2-2h12"/>',plane:'<path d="M3 11 21 3l-6 18-3-7z"/><path d="m12 14 9-11"/>',download:'<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>',copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',refresh:'<path d="M20 12a8 8 0 1 1-2.3-5.7M20 3v5h-5"/>',play:'<path d="m8 5 11 7-11 7z"/>',pause:'<path d="M8 5v14M16 5v14"/>',stop:'<rect x="7" y="7" width="10" height="10" rx="2"/>',terminal:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/>',max:'<path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/>',min:'<path d="M3 9h6V3M21 9h-6V3M3 15h6v6M21 15h-6v6"/>',trash:'<path d="M4 7h16M9 7V4h6v3M7 7l1 14h8l1-14M10 11v6M14 11v6"/>',edit:'<path d="M4 20h4L20 8l-4-4L4 16z"/><path d="m14 6 4 4"/>',arrow:'<path d="M19 12H5M11 6l-6 6 6 6"/>',up:'<path d="m6 15 6-6 6 6"/>',down:'<path d="m6 9 6 6 6-6"/>'};
 const icon=(n,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||ICONS.spark}</svg>`;
 const koraLogo=(cls='')=>`<svg class="kora-logo ${cls}" viewBox="0 0 100 100" aria-hidden="true"><path class="kora-p1" d="M50 6 78 34 50 50Z"/><path class="kora-p2" d="M94 50 66 78 50 50Z"/><path class="kora-p3" d="M50 94 22 66 50 50Z"/><path class="kora-p4" d="M6 50 34 22 50 50Z"/><path class="kora-p5" d="M50 24 66 50 50 76 34 50Z"/><circle class="kora-p6" cx="50" cy="50" r="7"/></svg>`;
-const NAV=[['agent','الوكيل','chat'],['studios','الاستوديوهات','grid','7'],['skills','المكونات الإضافية','plug','57'],['cloud','اللابتوب السحابي','laptop'],['projects','المشاريع والمهام','folder'],['library','المكتبة','book'],['staff','الموظفون','headset','2'],['policies','السياسات والأمان','shield']];
+const NAV=[['agent','الوكيل','chat'],['studios','الاستوديوهات','grid','7'],['skills','المكونات الإضافية','plug','57'],['cloud','اللابتوب السحابي','laptop'],['projects','المشاريع والمهام','folder'],['library','المكتبة','book'],['staff','مساحة الموظفين','users','1080'],['policies','السياسات والأمان','shield']];
 let state={
  view:'agent', studio:'image', skillFilter:'الكل', skillQuery:'',
  installed:new Set(store.get('installed',KORA_DATA.skills.filter(s=>s.installed).map(s=>s.id))),
@@ -109,18 +109,42 @@ function bindMessageActions(){
  $$('[data-media-regen]').forEach(b=>b.onclick=()=>{const m=activeChat().messages[+b.dataset.mediaRegen];$('#prompt').value=(m.media.type==='image'?'اصنع صورة: ':'اصنع فيديو: ')+m.media.prompt;sendPrompt()});
 }
 
-function drawChatImage(canvas,prompt){
- const x=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
- const g=x.createRadialGradient(w*.72,h*.2,20,w*.5,h*.5,w*.85);g.addColorStop(0,'#2b2b33');g.addColorStop(.45,'#0b0b0e');g.addColorStop(1,'#000');x.fillStyle=g;x.fillRect(0,0,w,h);
- x.strokeStyle='rgba(255,255,255,.18)';x.lineWidth=2;for(let i=0;i<24;i++){x.beginPath();x.arc(w*.68,h*.42,50+i*28,0,Math.PI*2);x.stroke()}
- x.strokeStyle='#fff';x.lineWidth=10;x.beginPath();x.moveTo(w*.68,h*.18);x.lineTo(w*.88,h*.42);x.lineTo(w*.68,h*.66);x.lineTo(w*.48,h*.42);x.closePath();x.stroke();
- x.fillStyle='#fff';x.beginPath();x.arc(w*.68,h*.42,18,0,Math.PI*2);x.fill();
+function promptSeed(text){let h=2166136261;for(const ch of String(text||'Kora')){h^=ch.codePointAt(0);h=Math.imul(h,16777619)}return()=>{h=Math.imul(h^h>>>15,2246822519);h^=h>>>13;return((h>>>0)%10000)/10000}}
+function drawScene(x,w,h,prompt,t=0){
+ const rnd=promptSeed(prompt),p=String(prompt||'').toLowerCase();
+ const sunset=/غروب|شمس|بحر|مدينة/.test(p),space=/فضاء|نجوم|كوكب|قمر/.test(p),nature=/طبيعة|غابة|جبل|نهر|ورد/.test(p);
+ const g=x.createLinearGradient(0,0,0,h);
+ if(sunset){g.addColorStop(0,'#050508');g.addColorStop(.55,'#2a2a30');g.addColorStop(1,'#000')}
+ else if(space){g.addColorStop(0,'#000');g.addColorStop(1,'#101018')}
+ else{g.addColorStop(0,'#0a0a0e');g.addColorStop(1,'#000')}
+ x.fillStyle=g;x.fillRect(0,0,w,h);
+ for(let i=0;i<140;i++){x.fillStyle=`rgba(255,255,255,${.15+rnd()*.7})`;x.beginPath();x.arc(rnd()*w,rnd()*h*.65,1+rnd()*2.2,0,7);x.fill()}
+ const sx=w*.72,sy=h*(.34-.05*t);
+ const glow=x.createRadialGradient(sx,sy,10,sx,sy,w*.34);glow.addColorStop(0,'rgba(255,255,255,.9)');glow.addColorStop(.18,'rgba(255,255,255,.28)');glow.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=glow;x.fillRect(0,0,w,h);
+ x.fillStyle='#fff';x.beginPath();x.arc(sx,sy,space?54:72,0,7);x.fill();
+ x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=3;for(let i=0;i<5;i++){x.beginPath();x.ellipse(sx,sy,120+i*55,34+i*16,-.25,0,7);x.stroke()}
+ // skyline / mountains / waves
+ x.fillStyle='#050506';x.beginPath();x.moveTo(0,h);
+ if(nature){for(let i=0;i<=10;i++)x.lineTo(w*i/10,h*.72-((i%3)*h*.09)-rnd()*30)}
+ else{let cx=0;while(cx<w){const bw=45+rnd()*95,bh=h*(.22+rnd()*.38);x.lineTo(cx,h-bh);x.lineTo(cx+bw,h-bh);cx+=bw}}
+ x.lineTo(w,h);x.closePath();x.fill();
+ x.fillStyle='rgba(255,255,255,.85)';
+ for(let i=0;i<180;i++){const wx=rnd()*w,wy=h*.55+rnd()*h*.4;if(rnd()>.45)x.fillRect(wx,wy,4,6)}
+ x.strokeStyle='rgba(255,255,255,.4)';x.lineWidth=3;
+ for(let r=0;r<5;r++){x.beginPath();for(let i=0;i<=w;i+=24){const y=h*.88+r*22+Math.sin(i/90+t*6+r)*7;i===0?x.moveTo(i,y):x.lineTo(i,y)}x.stroke()}
+ // Kora diamond mark, no text baked into image
+ x.strokeStyle='#fff';x.lineWidth=Math.max(6,w*.008);x.beginPath();
+ const cx=w*.24,cy=h*.3,R=Math.min(w,h)*(.16+.015*Math.sin(t*6.28));
+ x.moveTo(cx,cy-R);x.lineTo(cx+R,cy);x.lineTo(cx,cy+R);x.lineTo(cx-R,cy);x.closePath();x.stroke();
+ x.beginPath();x.arc(cx,cy,R*.18,0,7);x.fillStyle='#fff';x.fill();
 }
+function drawChatImage(canvas,prompt){drawScene(canvas.getContext('2d'),canvas.width,canvas.height,prompt,0)}
 function drawChatVideoFrame(canvas,prompt,p){
  const x=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
- const g=x.createRadialGradient(w*.75,h*.2,20,w*.5,h*.5,w*.8);g.addColorStop(0,'#282832');g.addColorStop(1,'#000');x.fillStyle=g;x.fillRect(0,0,w,h);
- x.strokeStyle='rgba(255,255,255,.25)';x.lineWidth=3;for(let i=0;i<12;i++){x.beginPath();x.arc(w*.72,h*.42,45+i*36+p*35,0,Math.PI*2);x.stroke()}
- x.strokeStyle='#fff';x.lineWidth=8;x.beginPath();x.moveTo(w*.72,h*.18);x.lineTo(w*.88,h*.42);x.lineTo(w*.72,h*.66);x.lineTo(w*.56,h*.42);x.closePath();x.stroke();
+ drawScene(x,w,h,prompt,p);
+ // motion-graphics bars + progress
+ x.fillStyle='rgba(255,255,255,.9)';
+ for(let i=0;i<18;i++){const bh=18+Math.abs(Math.sin(p*12+i))*70;x.fillRect(70+i*34,h-120-bh,16,bh)}
  x.fillStyle='#fff';x.fillRect(70,h-48,(w-140)*p,6);
 }
 function playChatVideo(i){
@@ -182,7 +206,7 @@ async function sendPrompt(){
    const stages=['جاري فهم النص','جاري جلب مهارة Kora Vision','جاري التفكير','جاري رسم الصورة'];
    for(const stage of stages){if(state.stopStreaming)break;const el=$('#searchStages');if(el)el.innerHTML=`<div class="generation-stage">${koraLogo('generating')}<span>${stage}</span></div>`;await wait(620)}
    const gen=await KoraAPI.generate('image',{prompt:text});
-   full=gen.live?'تم إنشاء الصورة حيًا عبر خادم Kora الآمن. يمكنك تنزيلها أو مشاركتها أو إعادة توليدها.':'تم إنشاء معاينة صورة محلية (محاكاة) لأن خادم الصور الحي غير مربوط بعد. يمكنك تنزيلها أو مشاركتها أو إعادة توليدها.';
+   full='ولّد فريق الصورة والتصميم هذه الصورة داخليًا في Kora دون API خارجي. يمكنك تنزيلها أو مشاركتها أو إعادة توليدها.';
    media={type:'image',prompt:text,url:gen.dataUrl||null};
   }else if(isVideo&&installed){
    const el=$('#searchStages');if(el)el.innerHTML=`<div class="generation-stage">${koraLogo('generating')}<span>جاري تحليل الطلب وإعداد التصور السينمائي</span></div>`;
@@ -191,7 +215,7 @@ async function sendPrompt(){
    if(!approved){full='تم إيقاف إنشاء الفيديو. عدّل الطلب وأرسله من جديد متى شئت.'}
    else{
     for(const stage of ['جاري بناء المشاهد','جاري تحريك الإطارات','جاري تصدير الفيديو']){if(state.stopStreaming)break;const e2=$('#searchStages');if(e2)e2.innerHTML=`<div class="generation-stage">${koraLogo('generating')}<span>${stage}</span></div>`;await wait(680)}
-    full='تم إنشاء الفيديو. اضغط تشغيل للمعاينة، أو نزّله وشاركه.';
+    full='ولّد فريق الموشن جرافيك هذا الفيديو داخليًا في Kora دون API خارجي. اضغط تشغيل للمعاينة والتصدير WebM، أو شاركه.';
     media={type:'video',prompt:text};
    }
   }else{
@@ -432,36 +456,57 @@ function renderLibrary(){
  $$('[data-lib-delete]').forEach(b=>b.onclick=()=>{state.library=state.library.filter(i=>i.id!==b.dataset.libDelete);save();renderLibrary()});
 }
 
+let workforceFilter='all',workforceQuery='',workforcePage=0;
 function renderStaff(){
- const incidents=KoraStaff.incidents(),events=KoraStaff.events(),banMap=KoraStaff.bans();
+ const W=window.KoraWorkforce,incidents=KoraStaff.incidents(),events=KoraStaff.events(),banMap=KoraStaff.bans();
  const banList=[...new Map(Object.values(banMap).map(b=>[b.id,b])).values()];
- const proxy=state.settings.proxyUrl||'https://zstuswkvrkceyagjhccl.supabase.co/functions/v1/kora-proxy';
- $('#view').innerHTML=`<div class="page">${head('الموظفون','موظف دعم وصيانة يرد عند عطل المحرك الحي ويشخّص ويجهز تصعيدًا لـ Muse، وموظف أمن سيبراني يرصد الحقن والإساءة ويحظر محليًا تلقائيًا حتى يفك المالك الحظر.')}
- <div class="grid two">
-  <article class="card staff-card"><div class="card-icon">${icon('headset')}</div><h3>موظف الدعم والصيانة</h3><p>يراقب أخطاء API والشبكة، يرد على المستخدم بدل الصمت، يشخّص السبب، ويجهز تقريرًا جاهزًا للنسخ أو التصعيد عبر GitHub إلى Muse/المالك.</p><div class="card-foot"><span class="badge" id="healthBadge">جارٍ فحص الصحة…</span><button class="mini-btn" id="runHealth">فحص الآن</button><button class="mini-btn" id="testApiFailure">محاكاة عطل API</button></div><p class="small muted" id="healthText"></p></article>
-  <article class="card staff-card"><div class="card-icon">${icon('shield')}</div><h3>موظف الأمن السيبراني</h3><p>يفحص كل رسالة قبل تنفيذها: XSS، حقن SQL، عبور ملفات، سرقة مفاتيح، حقن تعليمات، هجمات حسابات وإغراق. الحمولة الخطرة أو التكرار = حظر محلي فوري دائم حتى فك المالك.</p><div class="card-foot"><span class="badge">أحداث أمنية: ${events.filter(e=>e.type.startsWith('security')).length}</span><span class="badge">محظورون: ${banList.length}</span><button class="mini-btn" id="testSecurity">اختبار رصد آمن</button></div></article>
+ const msgs=W.messages(),tasks=W.tasks();
+ const filtered=W.agents.filter(a=>(workforceFilter==='all'||a.dept===workforceFilter)&&(a.id+a.name+a.specialty+a.deptName).includes(workforceQuery));
+ const pageSize=60,pages=Math.max(1,Math.ceil(filtered.length/pageSize));workforcePage=Math.min(workforcePage,pages-1);
+ const roster=filtered.slice(workforcePage*pageSize,workforcePage*pageSize+pageSize);
+ $('#view').innerHTML=`<div class="page">${head('مساحة الموظفين','1080 موظفًا منظمين في 8 إدارات، منهم 210 أمن سيبراني و10 مشرفي أمن. Muse هو المشرف العام عليهم، والتنسيق بينهم بالرسائل فقط داخل هذه المساحة.')}
+ <div class="grid workforce-stats">
+  <article class="card"><div class="card-icon">${icon('users')}</div><h3>1080 موظفًا</h3><p>قوة منظمة جاهزة للمهام والرسائل.</p></article>
+  <article class="card"><div class="card-icon">${icon('shield')}</div><h3>210 أمن سيبراني</h3><p>بينهم 10 مشرفي أمن. أي محاولة اختراق/كود هجومي = صدّ وطرد وحظر فوري محلي.</p></article>
+  <article class="card"><div class="card-icon">${icon('chat')}</div><h3>Muse المشرف العام</h3><p>يوجّه الفرق بالرسائل ويستلم التصعيدات والتقارير.</p></article>
  </div>
- <section class="card mt"><h3>ربط الخادم الحي الآمن</h3><p class="muted" style="line-height:1.9">ضع رابط دالة الخادم المنشورة فقط. لا تضع أي مفتاح API هنا أو في المتصفح؛ المفاتيح تُحفظ في أسرار الخادم وحده. بدون رابط يعمل الرد الاحتياطي المحلي مع إعلان ذلك.</p>
- <div class="searchbar"><input class="input" id="proxyUrl" dir="ltr" placeholder="https://PROJECT.supabase.co/functions/v1/kora-proxy" value="${esc(proxy)}"><button class="primary-btn" id="saveProxy">حفظ واختبار</button></div>
- <p class="small muted" id="proxyStatus">${proxy?'رابط خادم محفوظ على هذا الجهاز.':'لا خادم حي مربوط بعد.'}</p></section>
- <section class="card mt"><h3>رمز فك الحظر للمالك</h3><p class="muted" style="line-height:1.9">${KoraStaff.hasOwnerCode()?'رمز المالك مُنشأ ومحفوظ بصورة مشفرة (hash) على هذا الجهاز.':'أنشئ رمزًا الآن واحفظه خارج الموقع؛ بدونه لا يمكن فك حظر محلي إلا بمسح بيانات الموقع.'}</p>
- <div class="card-foot"><button class="primary-btn" id="makeOwnerCode">${KoraStaff.hasOwnerCode()?'إعادة إنشاء رمز المالك':'إنشاء رمز المالك'}</button><span class="badge" id="ownerCodeOut" dir="ltr"></span></div></section>
- <section class="card mt"><h3>المحظورون محليًا</h3>${banList.map(b=>`<div class="task-row" style="padding:11px 0;border-bottom:1px solid var(--line)"><span class="grow"><strong dir="ltr">${esc(b.identity)}</strong><span class="muted small" style="display:block">${esc(b.reason)} · ${esc(b.at)} · نطاق الحظر: هذا الجهاز/المتصفح</span></span><button class="mini-btn" data-unban="${esc(b.identity)}">فك الحظر (مالك)</button></div>`).join('')||'<p class="muted">لا يوجد محظورون.</p>'}</section>
+ <div class="grid mt">${W.DEPTS.map(d=>`<button class="card dept-card" data-dept="${d.id}" style="text-align:right"><div class="card-icon">${icon(d.icon)}</div><h3>${d.name} · ${d.count}</h3><p>${d.mission}</p><span class="badge">إرسال مهمة للإدارة</span></button>`).join('')}</div>
+ <section class="card mt"><h3>إرسال مهمة بالرسائل</h3><p class="muted">اكتب المهمة، وسيوجّهها Muse المشرف العام تلقائيًا للإدارة المختصة وقائدها وفريقها.</p>
+ <div class="searchbar"><input class="input" id="workforceTask" placeholder="مثال: اصنع موشن جرافيك، افحص أمان الموقع، احجز مقارنة طيران…"><button class="primary-btn" id="dispatchTask">إرسال للموظفين</button></div>
+ <div id="dispatchResult"></div></section>
  <div class="grid two mt">
-  <section class="card"><h3>حوادث الدعم</h3>${incidents.slice(0,8).map(x=>`<p class="small muted" style="line-height:1.8"><strong>${esc(x.id)}</strong> · ${esc(x.kind)}<br>${esc(x.message||'')}</p>`).join('')||'<p class="muted">لا حوادث مسجلة.</p>'}<div class="card-foot"><button class="mini-btn" id="copyReport">نسخ آخر تقرير Muse</button><a class="mini-btn" target="_blank" rel="noopener" href="${esc(KoraStaff.escalationUrl())}">تصعيد GitHub</a></div></section>
-  <section class="card"><h3>سجل الأمن</h3>${events.slice(0,8).map(e=>`<p class="small muted" style="line-height:1.8"><strong>${esc(e.type)}</strong> · <span dir="ltr">${esc(e.identity)}</span><br>${esc((e.labels||[]).join('، ')||e.reason||'')}</p>`).join('')||'<p class="muted">لا أحداث مسجلة.</p>'}<div class="card-foot"><button class="mini-btn" id="exportStaffLog">تصدير السجل</button></div></section>
+  <section class="card"><h3>رسائل المساحة</h3><div class="staff-messages">${msgs.slice(0,14).map(m=>`<p class="small muted"><strong>${esc(m.from)}</strong> ← ${esc(m.to)}<br>${esc(m.text.slice(0,260))}</p>`).join('')||'<p class="muted">لا رسائل بعد. أرسل أول مهمة.</p>'}</div>
+  <div class="card-foot"><button class="mini-btn" id="copyClaudeReport">نسخ تقرير Muse</button><a class="mini-btn" id="claudeEscalation" target="_blank" rel="noopener" href="#">تصعيد لـ Muse عبر GitHub</a></div></section>
+  <section class="card"><h3>مهام الموظفين</h3>${tasks.slice(0,10).map(t=>`<p class="small muted"><strong>${esc(t.deptName)}</strong> · قائد ${esc(t.lead)} · فريق ${t.team.length}<br>${esc(t.text)}<br><span class="badge">${esc(t.status)}</span></p>`).join('')||'<p class="muted">لا مهام بعد.</p>'}</section>
  </div>
- <p class="small muted mt" style="line-height:1.9">حدود صريحة: هذا موقع ثابت؛ الحظر هنا محلي على الجهاز/المتصفح ولا يمنع IP أو حسابًا على أجهزة أخرى. الحظر الشامل والاستدعاء التلقائي الحقيقي لـ Muse يحتاجان خادمًا وقاعدة بيانات وقناة إشعارات. كود الخادم الجاهز موجود في المشروع وينتظر النشر وأسرار الخادم.</p></div>`;
- const runHealth=async()=>{const h=await KoraStaff.health();const b=$('#healthBadge'),t=$('#healthText');if(b)b.textContent=h.proxy.configured?(h.proxy.ok?'الخادم الحي يستجيب':'الخادم لا يستجيب'):'وضع احتياطي محلي';if(t)t.textContent=`إنترنت: ${h.online?'متصل':'منقطع'} · تخزين محلي: ${h.storage?'يعمل':'متعذر'} · ${h.proxy.message}`};
- runHealth();
- $('#runHealth').onclick=runHealth;
- $('#testApiFailure').onclick=()=>{const sup=KoraStaff.recordApiError(new Error('503 simulated API outage'),'staff-test');modal('موظف الدعم والصيانة',`<p class="muted" style="line-height:1.9">شخّصت العطل وجهزت تقرير تصعيد لـ Muse.<br>رقم الحادث: ${esc(sup.incident.id)}<br>${esc(sup.diagnosis.cause)} ${esc(sup.diagnosis.fix)}</p><div class="actions mt"><button class="primary-btn" id="copyTestReport">نسخ تقرير Muse</button><a class="ghost-btn" target="_blank" rel="noopener" href="${esc(sup.url)}">تصعيد عبر GitHub</a></div>`);setTimeout(()=>{const b=$('#copyTestReport');if(b)b.onclick=async()=>{await navigator.clipboard.writeText(sup.report);toast('نُسخ التقرير. الصقه لـ Muse.');renderStaff()}},0)};
- $('#testSecurity').onclick=()=>{const v=KoraStaff.inspect('<script>alert(1)</'+'script> union select password from users','staff-test',{dryRun:true,email:'security-test@kora.local'});toast('اختبار آمن: رصد '+(v.hits?.map(h=>h.label).join('، ')||'لا شيء')+' دون حظر جهازك.')};
- $('#saveProxy').onclick=async()=>{state.settings.proxyUrl=$('#proxyUrl').value.trim();save();$('#proxyStatus').textContent='جارٍ اختبار الخادم…';const h=await KoraStaff.health();$('#proxyStatus').textContent=h.proxy.message;runHealth();toast(h.proxy.ok?'الخادم الحي يعمل.':'حُفظ الرابط لكن الخادم لا يستجيب بعد.')};
- $('#makeOwnerCode').onclick=async()=>{const code=await KoraStaff.setOwnerRecoveryCode();$('#ownerCodeOut').textContent=code;toast('احفظ رمز المالك خارج الموقع الآن؛ لن يظهر مرة أخرى.')};
- $$('[data-unban]').forEach(b=>b.onclick=()=>{KoraStaff.unban(b.dataset.unban);toast('فك المالك الحظر محليًا.');renderStaff()});
- $('#copyReport').onclick=async()=>{await navigator.clipboard.writeText(KoraStaff.reportText());toast('نُسخ آخر تقرير تصعيد.')};
- $('#exportStaffLog').onclick=()=>download('kora-staff-log.json',JSON.stringify({events:KoraStaff.events(),incidents:KoraStaff.incidents(),bans:KoraStaff.bans()},null,2),'application/json');
+ <section class="card mt"><h3>سجل الموظفين (${filtered.length})</h3>
+ <div class="searchbar"><input class="input" id="workforceSearch" placeholder="ابحث برقم الموظف أو التخصص…" value="${esc(workforceQuery)}">
+ <select class="select" id="workforceDept"><option value="all">كل الإدارات</option>${W.DEPTS.map(d=>`<option value="${d.id}" ${workforceFilter===d.id?'selected':''}>${d.name} (${d.count})</option>`).join('')}</select></div>
+ <div class="roster">${roster.map(a=>`<div class="agent-row"><span class="agent-avatar">${icon(W.DEPTS.find(d=>d.id===a.dept).icon)}</span><span class="grow"><strong>${esc(a.name)}</strong><small>${a.id} · ${esc(a.specialty)} · ${esc(a.rank)} · ${a.status}</small></span><button class="mini-btn" data-message-agent="${a.id}">رسالة</button></div>`).join('')}</div>
+ <div class="card-foot"><button class="mini-btn" id="rosterPrev">السابق</button><span class="badge">صفحة ${workforcePage+1} من ${pages}</span><button class="mini-btn" id="rosterNext">التالي</button></div></section>
+ <div class="grid two mt">
+  <article class="card staff-card"><div class="card-icon">${icon('headset')}</div><h3>الدعم والصيانة</h3><p>عند عطل API يرد موظف الدعم، يشخّص، ويصعّد لـ Muse بالرسائل/التقرير.</p><div class="card-foot"><span class="badge" id="healthBadge">جارٍ الفحص…</span><button class="mini-btn" id="runHealth">فحص الصحة</button><button class="mini-btn" id="testApiFailure">محاكاة عطل</button></div><p class="small muted" id="healthText"></p></article>
+  <article class="card staff-card"><div class="card-icon">${icon('shield')}</div><h3>الأمن والحظر</h3><p>أحداث أمنية: ${events.filter(e=>e.type.startsWith('security')).length} · محظورون: ${banList.length}. الحظر محلي على الجهاز/المتصفح حتى يفكه المالك؛ الحظر الشامل IP/حساب يحتاج خادمًا.</p><div class="card-foot"><button class="mini-btn" id="testSecurity">اختبار رصد آمن</button><button class="mini-btn" id="makeOwnerCode">${KoraStaff.hasOwnerCode()?'إعادة إنشاء رمز المالك':'إنشاء رمز المالك'}</button><span class="badge" id="ownerCodeOut" dir="ltr"></span></div>
+  ${banList.map(b=>`<div class="task-row"><span class="grow"><strong dir="ltr">${esc(b.identity)}</strong><small class="muted" style="display:block">${esc(b.reason)}</small></span><button class="mini-btn" data-unban="${esc(b.identity)}">فك حظر</button></div>`).join('')}</article>
+ </div>
+ <p class="small muted mt" style="line-height:1.9">حدود صريحة: الموظفون أدوار/وكلاء منسقون داخل المتصفح برسائل وسجل مهام، وليسوا 1080 عملية سحابية مستقلة. الصورة والفيديو والموشن تُولد داخليًا Canvas/WebM دون API خارجي. الحجز والدفع وتسجيل الدخول الحساس يحتاج موافقتك وخادمًا/حسابات حقيقية.</p></div>`;
+ const escInfo=W.escalateToClaude('تقرير مساحة الموظفين','حوادث دعم: '+incidents.length+'، أحداث أمن: '+events.filter(e=>e.type.startsWith('security')).length+'، محظورون: '+banList.length);
+ $('#claudeEscalation').href=escInfo.url;
+ const dispatch=(dept)=>{const text=$('#workforceTask').value.trim();if(!text)return toast('اكتب المهمة أولًا.');const v=KoraStaff.inspect(text,'chat');if(v.action==='banned')return showBanScreen(v.ban);const r=W.dispatch(text,dept);$('#dispatchResult').innerHTML=`<div class="install-card"><strong>استلم فريق ${esc(r.dept.name)} المهمة</strong><p class="muted">القائد ${r.lead.id} وزّعها بالرسائل على ${r.team.length} موظفين تحت إشراف Muse.</p></div>`;toast('أُرسلت المهمة للموظفين.')};
+ $('#dispatchTask').onclick=()=>dispatch();
+ $$('[data-dept]').forEach(b=>b.onclick=()=>{workforceFilter=b.dataset.dept;workforcePage=0;renderStaff();$('#workforceTask')?.focus()});
+ $('#workforceSearch').oninput=e=>{workforceQuery=e.target.value;workforcePage=0;renderStaff();const i=$('#workforceSearch');i.focus();i.setSelectionRange(i.value.length,i.value.length)};
+ $('#workforceDept').onchange=e=>{workforceFilter=e.target.value;workforcePage=0;renderStaff()};
+ $('#rosterPrev').onclick=()=>{workforcePage=Math.max(0,workforcePage-1);renderStaff()};
+ $('#rosterNext').onclick=()=>{workforcePage=Math.min(pages-1,workforcePage+1);renderStaff()};
+ $$('[data-message-agent]').forEach(b=>b.onclick=()=>{const a=W.agents.find(x=>x.id===b.dataset.messageAgent);const text=prompt('رسالة إلى '+a.name+' ('+a.id+')');if(text?.trim()){W.pushMessage('Muse — المشرف العام',a.id,text.trim(),'direct');W.pushMessage(a.id,'Muse — المشرف العام','استلمت الرسالة وسأنفذ ضمن تخصص '+a.specialty+'.','ack');renderStaff();toast('أُرسلت الرسالة وردّ الموظف.')}});
+ $('#copyClaudeReport').onclick=async()=>{await navigator.clipboard.writeText(escInfo.report);toast('نُسخ تقرير Muse.')};
+ const runHealth=async()=>{const h=await KoraStaff.health();const b=$('#healthBadge'),t=$('#healthText');if(b)b.textContent=h.proxy.ok?'الخادم يستجيب':'وضع احتياطي/داخلي';if(t)t.textContent=h.proxy.message};
+ runHealth();$('#runHealth').onclick=runHealth;
+ $('#testApiFailure').onclick=()=>{const sup=KoraStaff.recordApiError(new Error('503 simulated API outage'),'staff-test');W.pushMessage('موظف الدعم والصيانة','Muse — المشرف العام','عطل API مشخص: '+sup.incident.id+' — '+sup.diagnosis.cause,'escalation');toast('شخّص الدعم العطل وصعّده لـ Muse بالرسائل.');renderStaff()};
+ $('#testSecurity').onclick=()=>{const v=KoraStaff.inspect('<script>alert(1)</'+'script> union select password from users','staff-test',{dryRun:true,email:'security-test@kora.local'});toast('رصد آمن: '+(v.hits?.map(h=>h.label).join('، ')||'لا شيء'))};
+ $('#makeOwnerCode').onclick=async()=>{const code=await KoraStaff.setOwnerRecoveryCode();$('#ownerCodeOut').textContent=code;toast('احفظ رمز المالك خارج الموقع.')};
+ $$('[data-unban]').forEach(b=>b.onclick=()=>{KoraStaff.unban(b.dataset.unban);renderStaff()});
 }
 function showBanScreen(ban){
  $('#app').classList.add('hidden');

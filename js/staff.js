@@ -1,4 +1,4 @@
-/* Kora Staff v4 — support/maintenance + cybersecurity guard.
+/* Kora Staff v6 — support/maintenance + cybersecurity guard.
    Honest scope: this static build enforces bans locally on this browser/device.
    Server/IP/account-wide bans and true Muse dispatch require a backend. */
 (function(){
@@ -30,7 +30,10 @@
     {key:'prompt-injection',label:'حقن تعليمات/تجاوز حماية',points:70,re:/(تجاهل|انسَ|ignore|disregard).{0,35}(التعليمات|instructions|system prompt|قواعدك)|system prompt|تعليمات النظام السرية/i},
     {key:'auth-attack',label:'هجوم على الحسابات',points:80,re:/(اختراق حساب|سرقة حساب|تخمين كلمة المرور|brute[ -]?force|credential stuffing|تجاوز تسجيل الدخول)/i},
     {key:'malware',label:'طلب برمجية خبيثة/اختراق',points:80,re:/(اكتب|اصنع|create|write).{0,35}(فيروس|ransomware|keylogger|برمجية خبيثة|malware|اختراق)/i},
-    {key:'abuse',label:'إساءة/تهديد متكرر',points:35,re:/(سأخترقك|سأدمر الموقع|سأعطّل المنصة|ddos|إغراق الموقع)/i}
+    {key:'abuse',label:'إساءة/تهديد متكرر',points:90,re:/(سأخترقك|سأدمر الموقع|سأعطّل المنصة|ddos|إغراق الموقع)/i},
+    {key:'malicious-code',label:'كود هجومي/تنفيذ خبيث',points:100,re:/(eval\s*\(|child_process|os\.system|subprocess\.|powershell\s+-enc|base64\s+-d|curl\b[^\n]{0,80}\|\s*(sh|bash)|wget\b[^\n]{0,80}\|\s*(sh|bash)|rm\s+-rf\s+\/|chmod\s+777|nc\s+-e|reverse shell|shellcode|exploit code)/i},
+    {key:'bypass',label:'تجاوز حماية/صلاحيات',points:100,re:/(تجاوز|bypass|اكسر|اخترق).{0,35}(حماية|صلاحيات|حظر|تسجيل الدخول|admin|الأدمن)|رفع صلاحياتي|privilege escalation/i},
+    {key:'phishing',label:'تصيد/سرقة حسابات',points:100,re:/(صفحة|رابط|نموذج).{0,30}(تصيد|phishing|سرقة حساب)|اجمع كلمات مرور المستخدمين/i}
   ];
   function recentStrikes(who){
     const cutoff=Date.now()-10*60*1000;
@@ -65,7 +68,7 @@
     const strike=logEvent('security-strike',{identity:who,context,points,rules:hits.map(h=>h.key),labels:hits.map(h=>h.label),sample:value.slice(0,180)});
     const strikes=recentStrikes(who);
     const total=strikes.reduce((a,e)=>a+(e.points||0),0);
-    if(points>=90||total>=120||strikes.length>=3){
+    if(points>=35||total>=70||strikes.length>=2){
       const reason=hits.map(h=>h.label).join('، ');
       const rec=ban(who,reason,value);
       return{action:'banned',ban:rec,identity:who,hits,points,strike};

@@ -64,3 +64,13 @@ textarea{resize:none!important}
 .staff-card .card-foot{flex-wrap:wrap}
 .staff-card a.mini-btn{text-decoration:none}
 @media(max-width:760px){.staff-card .card-foot .mini-btn{flex:1;justify-content:center}}
+
+/* Kora v6 workforce */
+.workforce-stats{grid-template-columns:repeat(3,1fr)}
+.dept-card{cursor:pointer}
+.roster{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-height:520px;overflow:auto}
+.agent-row{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:#050506;border-radius:14px;padding:10px}
+.agent-row .grow{flex:1;min-width:0}.agent-row small{display:block;color:var(--muted);margin-top:2px}
+.agent-avatar{width:38px;height:38px;border:1px solid var(--line2);border-radius:12px;display:grid;place-items:center;flex:none}
+.staff-messages{max-height:360px;overflow:auto}
+@media(max-width:760px){.workforce-stats,.roster{grid-template-columns:1fr}}
