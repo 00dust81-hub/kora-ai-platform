@@ -447,7 +447,7 @@
     return reply(`أسعار الصرف الحالية:\n\n${lines}\n\nآخر تحديث للبيانات: ${new Date(d.time_last_update_utc).toLocaleString('ar')}. أسعار الصرافين قد تختلف قليلًا.`,{search:true,sources:['ExchangeRate API']});
   }
   async function weatherAnswer(raw){
-    let city=clean(raw).replace(/.*?(?:طقس|الجو|الحراره|الحرارة)\s*(?:في|ب)?\s*/,'').replace(/[؟?]+$/,'').trim()||'غزة';
+    let city=clean(raw).replace(/.*?(?:طقس|الجو|الحراره|الحرارة)\s*/,'').replace(/^(اليوم|الآن|الان|غدا|غدًا)\s*/,'').replace(/^(?:في|ب)\s*/,'').replace(/[؟?]+$/,'').trim()||'غزة';
     try{return await weatherOpenMeteo(city)}catch{}
     const d=await fetchJson(`https://wttr.in/${encodeURIComponent(city)}?format=j1`,7000);
     const c=d.current_condition?.[0],day=d.weather?.[0];
@@ -624,14 +624,16 @@
     let support=null;
     const live=await viaProxy('chat',{prompt:text,context:{...context,originalPrompt:prompt}}).catch(e=>{support=window.KoraStaff?.recordApiError(e,'chat');return null});
     if(live&&live.text)return live;
-    const sync=smallTalk(text)||mathAnswer(text)||dateAnswer(text)||knowledgeAnswer(text)||codeAnswer(text)||writingAnswer(text)||summaryAnswer(text)||rewriteAnswer(text);
+    const sync=smallTalk(text)||mathAnswer(text)||dateAnswer(text);
     if(sync){if(support)sync.support=support;return sync}
-    const translated=await translationAnswer(text);
-    if(translated){if(support)translated.support=support;return translated}
     if(isSearch(text)){
       const found=await searchAnswer(text);
       if(found){if(support)found.support=support;return found}
     }
+    const sync2=knowledgeAnswer(text)||codeAnswer(text)||writingAnswer(text)||summaryAnswer(text)||rewriteAnswer(text);
+    if(sync2){if(support)sync2.support=support;return sync2}
+    const translated=await translationAnswer(text);
+    if(translated){if(support)translated.support=support;return translated}
     if(/^(ما|ماذا|من|متى|اين|أين|كم|لماذا|هل)(\s|$)/.test(norm(text))||/معلومات عن|حدثني عن|اخبرني عن/.test(norm(text))){
       const wiki=await wikiAnswer(text).catch(()=>null);
       if(wiki){if(support)wiki.support=support;return wiki}
