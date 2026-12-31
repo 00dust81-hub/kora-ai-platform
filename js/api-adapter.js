@@ -9,7 +9,7 @@
     return Array.isArray(s.providerOrder)&&s.providerOrder.length?s.providerOrder:['engine-1','engine-2','engine-3'];
   }
   async function viaProxy(kind,payload){
-    const url=(settings().proxyUrl||'').trim();
+    const url=(settings().proxyUrl||'https://zstuswkvrkceyagjhccl.supabase.co/functions/v1/kora-proxy').trim();
     if(!url) return null;
     const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind,payload,providerOrder:providerOrder()})});
     if(!res.ok) throw new Error('تعذر الاتصال بخادم Kora: '+res.status);

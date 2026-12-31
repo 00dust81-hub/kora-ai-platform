@@ -17,7 +17,7 @@ let state={
  projects:store.get('projects',[{id:'p1',title:'إطلاق Kora AI 1.1',desc:'بناء المنصة وفحصها ونشرها.',progress:72,status:'قيد التنفيذ'}]),
  tasks:store.get('tasks',[{id:'t1',title:'ربط الخادم الحي',done:false},{id:'t2',title:'فحص الجوال والحاسوب',done:true},{id:'t3',title:'اختبار الاستوديوهات السبعة',done:false}]),
  library:store.get('library',[]),
- settings:store.get('settings',{proxyUrl:'',voiceRate:1,autoFallback:true}),
+ settings:store.get('settings',{proxyUrl:'https://zstuswkvrkceyagjhccl.supabase.co/functions/v1/kora-proxy',voiceRate:1,autoFallback:true}),
  cloud:{running:true,window:'browser',z:5,log:['Kora Cloud OS جاهز.','تم تشغيل جلسة آمنة معزولة.']},
  attachments:[], sending:false, stopStreaming:false, pendingInstall:null
 };
@@ -435,7 +435,7 @@ function renderLibrary(){
 function renderStaff(){
  const incidents=KoraStaff.incidents(),events=KoraStaff.events(),banMap=KoraStaff.bans();
  const banList=[...new Map(Object.values(banMap).map(b=>[b.id,b])).values()];
- const proxy=state.settings.proxyUrl||'';
+ const proxy=state.settings.proxyUrl||'https://zstuswkvrkceyagjhccl.supabase.co/functions/v1/kora-proxy';
  $('#view').innerHTML=`<div class="page">${head('الموظفون','موظف دعم وصيانة يرد عند عطل المحرك الحي ويشخّص ويجهز تصعيدًا لـ Muse، وموظف أمن سيبراني يرصد الحقن والإساءة ويحظر محليًا تلقائيًا حتى يفك المالك الحظر.')}
  <div class="grid two">
   <article class="card staff-card"><div class="card-icon">${icon('headset')}</div><h3>موظف الدعم والصيانة</h3><p>يراقب أخطاء API والشبكة، يرد على المستخدم بدل الصمت، يشخّص السبب، ويجهز تقريرًا جاهزًا للنسخ أو التصعيد عبر GitHub إلى Muse/المالك.</p><div class="card-foot"><span class="badge" id="healthBadge">جارٍ فحص الصحة…</span><button class="mini-btn" id="runHealth">فحص الآن</button><button class="mini-btn" id="testApiFailure">محاكاة عطل API</button></div><p class="small muted" id="healthText"></p></article>

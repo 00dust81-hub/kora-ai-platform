@@ -7,5 +7,5 @@
 - 57 مهارة وتكاملًا و7 استوديوهات ولابتوب سحابي مرئي.
 - محرك الواجهة معزول في `js/api-adapter.js`؛ الربط الحي يتم عبر خادم آمن ولا توضع مفاتيح في المتصفح.
 - v4: موظف دعم وصيانة يرصد عطل API ويشخّص ويجهز تقرير تصعيد لـ Muse (نسخ/رابط GitHub)، وموظف أمن سيبراني يفحص الرسائل ويحظر محليًا تلقائيًا عند الحقن/الإساءة مع سجل وفك حظر برمز مالك.
-- الربط الحي: انشر `supabase/functions/kora-proxy` كدالة Supabase باسم `kora-proxy`، وضع المفاتيح في أسرار الخادم فقط: `OPENROUTER_API_KEY` و`GROQ_API_KEY` و`MISTRAL_API_KEY` و`DEEPSEEK_API_KEY` للمحادثة مع بدائل تلقائية، و`STABILITY_API_KEY` للصور، و`ELEVENLABS_API_KEY` + `ELEVENLABS_VOICE_ID` للصوت. ثم ضع رابط الدالة في صفحة «الموظفون». لا مفاتيح في المتصفح أو GitHub.
+- الربط الحي: انشر `supabase/functions/kora-proxy` كدالة Supabase باسم `kora-proxy`، وضع المفاتيح في أسرار الخادم فقط: `OPENROUTER_API_KEY` و`GROQ_API_KEY` و`MISTRAL_API_KEY` و`DEEPSEEK_API_KEY` للمحادثة مع بدائل تلقائية، و`STABILITY_API_KEY` للصور، و`ELEVENLABS_API_KEY` + `ELEVENLABS_VOICE_ID` للصوت. الواجهة مربوطة افتراضيًا بـ `https://zstuswkvrkceyagjhccl.supabase.co/functions/v1/kora-proxy` ويمكن تغييره من صفحة «الموظفون». لا مفاتيح في المتصفح أو GitHub.
 - حدود صريحة: الحظر الحالي محلي على الجهاز/المتصفح؛ الحظر الشامل للحساب/IP والاستدعاء التلقائي لـ Muse يحتاجان خادمًا وقاعدة بيانات وقناة إشعارات. الفيديو الحي يحتاج مزود فيديو منفصلًا.
