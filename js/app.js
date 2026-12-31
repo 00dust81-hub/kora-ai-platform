@@ -7,6 +7,7 @@ const store={
 const ICONS={
 home:'<path d="M4 11 12 4l8 7v9h-6v-6H10v6H4z"/>',chat:'<path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/>',grid:'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',plug:'<path d="M9 3v6M15 3v6M7 9h10v3a5 5 0 0 1-10 0zM12 17v4"/>',laptop:'<rect x="5" y="5" width="14" height="10" rx="2"/><path d="M3 19h18l-2-4H5z"/>',folder:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',shield:'<path d="M12 3 5 6v5c0 5 3 8 7 10 4-2 7-5 7-10V6z"/><path d="m9 12 2 2 4-4"/>',plus:'<path d="M12 5v14M5 12h14"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',send:'<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',paperclip:'<path d="m21 12-8.5 8.5a5 5 0 0 1-7-7L14 5a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 8"/>',image:'<rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m5 19 5-5 3 3 3-3 3 3"/>',video:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3"/>',doc:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',code:'<path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 4l-4 16"/>',chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',palette:'<path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s1-2 2.5-2H19a2 2 0 0 0 2-2c0-6.6-4-12-9-12z"/><circle cx="8" cy="10" r="1"/><circle cx="12" cy="7" r="1"/><circle cx="16" cy="10" r="1"/>',brain:'<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 3 3zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-3 3zM12 4v16"/>',spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/>',database:'<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',languages:'<path d="M4 5h9M8 3v2c0 5-3 9-6 11M6 8c2 4 6 7 10 8M13 21l4-9 4 9M15 17h4"/>',eye:'<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',wand:'<path d="m6 18 9-9M15 4l.7 1.8L17.5 6.5l-1.8.7L15 9l-.7-1.8L12.5 6.5l1.8-.7zM20 11l.5 1.2 1.2.5-1.2.5L20 14.5l-.5-1.3-1.2-.5 1.2-.5z"/>',film:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 10h4M3 14h4M17 10h4M17 14h4"/>',audio:'<path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/>',music:'<path d="M9 18V5l10-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="16" cy="16" r="3"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',captions:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 12h4M13 12h4M7 16h7"/>',slides:'<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M12 16v4M8 21h8M7 12l3-3 3 2 4-4"/>',table:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16M15 4v16"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/>',users:'<circle cx="9" cy="8" r="3"/><path d="M3 20c1-3 3-5 6-5s5 2 6 5M16 5a3 3 0 0 1 0 6M18 15c2 1 3 2 3 5"/>',check:'<path d="m4 12 5 5L20 6"/>',note:'<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h6M9 16h6"/>',file:'<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4"/>',form:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>',github:'<path d="M9 19c-4 1-4-2-6-3M12 3a9 9 0 0 0-3 17.5c.5.1.7-.2.7-.5v-2c-3 .6-3.6-1.4-3.6-1.4-.5-1.2-1.2-1.5-1.2-1.5-1-.7.1-.7.1-.7 1.1.1 1.7 1.1 1.7 1.1 1 1.7 2.6 1.2 3.2.9.1-.7.4-1.2.7-1.5-2.5-.3-5-1.2-5-5.5 0-1.2.4-2.2 1.1-3-.1-.3-.5-1.4.1-2.9 0 0 .9-.3 3 1.1a10 10 0 0 1 5.4 0c2.1-1.4 3-1.1 3-1.1.6 1.5.2 2.6.1 2.9.7.8 1.1 1.8 1.1 3 0 4.3-2.6 5.2-5 5.5.4.3.7 1 .7 2v3c0 .3.2.6.7.5A9 9 0 0 0 12 3z"/>',drive:'<path d="m8 4 4-1 8 13-3 5H7L3 14z"/><path d="M3 14h17M8 4l6 17M20 16 12 3"/>',cart:'<circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/><path d="M3 4h2l2 12h11l2-8H6"/>',card:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',bug:'<rect x="8" y="7" width="8" height="12" rx="4"/><path d="M12 7V4M8 10H4M8 15H4M16 10h4M16 15h4M9 4l3 3 3-3"/>',api:'<path d="M8 7h8M8 12h8M8 17h5"/><rect x="4" y="3" width="16" height="18" rx="2"/>',bolt:'<path d="M13 2 4 14h6l-1 8 9-12h-6z"/>',browser:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/>',megaphone:'<path d="m3 11 14-6v14L3 13zM7 13v6a2 2 0 0 0 4 0v-4"/>',target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',headset:'<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="7" rx="2"/><rect x="17" y="13" width="4" height="7" rx="2"/><path d="M19 20a4 4 0 0 1-4 2h-2"/>',wallet:'<path d="M4 7a2 2 0 0 1 2-2h13v3H6a2 2 0 0 0 0 4h14a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2z"/><circle cx="17" cy="15" r="1"/>',scale:'<path d="M12 3v18M7 21h10M12 6 6 8l6-2 6 2zM6 8l-3 6a4 4 0 0 0 6 0zM18 8l-3 6a4 4 0 0 0 6 0z"/>',book:'<path d="M5 4a2 2 0 0 1 2-2h12v18H7a2 2 0 0 0-2 2z"/><path d="M5 20a2 2 0 0 1 2-2h12"/>',plane:'<path d="M3 11 21 3l-6 18-3-7z"/><path d="m12 14 9-11"/>',download:'<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>',copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',refresh:'<path d="M20 12a8 8 0 1 1-2.3-5.7M20 3v5h-5"/>',play:'<path d="m8 5 11 7-11 7z"/>',pause:'<path d="M8 5v14M16 5v14"/>',stop:'<rect x="7" y="7" width="10" height="10" rx="2"/>',terminal:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3M13 15h4"/>',max:'<path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/>',min:'<path d="M3 9h6V3M21 9h-6V3M3 15h6v6M21 15h-6v6"/>',trash:'<path d="M4 7h16M9 7V4h6v3M7 7l1 14h8l1-14M10 11v6M14 11v6"/>',edit:'<path d="M4 20h4L20 8l-4-4L4 16z"/><path d="m14 6 4 4"/>',arrow:'<path d="M19 12H5M11 6l-6 6 6 6"/>',up:'<path d="m6 15 6-6 6 6"/>',down:'<path d="m6 9 6 6 6-6"/>'};
 const icon=(n,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]||ICONS.spark}</svg>`;
+const koraLogo=(cls='')=>`<svg class="kora-logo ${cls}" viewBox="0 0 100 100" aria-hidden="true"><path class="kora-p1" d="M50 6 78 34 50 50Z"/><path class="kora-p2" d="M94 50 66 78 50 50Z"/><path class="kora-p3" d="M50 94 22 66 50 50Z"/><path class="kora-p4" d="M6 50 34 22 50 50Z"/><path class="kora-p5" d="M50 24 66 50 50 76 34 50Z"/><circle class="kora-p6" cx="50" cy="50" r="7"/></svg>`;
 const NAV=[['agent','الوكيل','chat'],['studios','الاستوديوهات','grid','7'],['skills','المكونات الإضافية','plug','57'],['cloud','اللابتوب السحابي','laptop'],['projects','المشاريع والمهام','folder'],['library','المكتبة','book'],['policies','السياسات والأمان','shield']];
 let state={
  view:'agent', studio:'image', skillFilter:'الكل', skillQuery:'',
@@ -18,7 +19,7 @@ let state={
  library:store.get('library',[]),
  settings:store.get('settings',{proxyUrl:'',voiceRate:1,autoFallback:true}),
  cloud:{running:true,window:'browser',z:5,log:['Kora Cloud OS جاهز.','تم تشغيل جلسة آمنة معزولة.']},
- attachments:[], sending:false
+ attachments:[], sending:false, stopStreaming:false, pendingInstall:null
 };
 function save(){store.set('installed',[...state.installed]);store.set('chats',state.chats);store.set('activeChat',state.activeChat);store.set('projects',state.projects);store.set('tasks',state.tasks);store.set('library',state.library);store.set('settings',state.settings)}
 function toast(msg){const t=document.createElement('div');t.className='toast';t.textContent=msg;$('#toastRoot').append(t);setTimeout(()=>t.remove(),4200)}
@@ -54,7 +55,7 @@ function renderAgent(){
  const c=activeChat();
  const suggestions=[['image','اصنع صورة','ملصق أسود فخم لمنصة ذكاء اصطناعي'],['video','اصنع فيديو','فيديو قصير يشرح وكيلًا سحابيًا'],['laptop','افتح اللابتوب','شاهد سطح المكتب وتحكم بالمهام'],['chart','ابحث وقارن','ابحث في الويب وقارن أفضل الخيارات']];
  $('#view').innerHTML=`<div class="page">
-  ${c.messages.length?'':`<section class="hero"><img class="hero-logo-img" src="assets/logo.svg" alt="Kora AI"><h1>كيف أقدر أساعدك اليوم؟</h1><div class="suggestions">${suggestions.map(s=>`<button class="suggest" data-prompt="${esc(s[2])}">${icon(s[0])}<strong>${s[1]}</strong><span>${s[2]}</span></button>`).join('')}</div></section>`}
+  ${c.messages.length?'':`<section class="hero">${koraLogo()}<h1>كيف أقدر أساعدك اليوم؟</h1><div class="suggestions">${suggestions.map(s=>`<button class="suggest" data-prompt="${esc(s[2])}">${icon(s[0])}<strong>${s[1]}</strong><span>${s[2]}</span></button>`).join('')}</div></section>`}
   <div class="messages" id="messages">${c.messages.map((m,i)=>messageHtml(m,i)).join('')}</div>
   <div class="composer-wrap"><div class="composer">
     <div class="attach-preview" id="attachPreview"></div>
@@ -80,18 +81,53 @@ function renderAgent(){
  bindMessageActions();renderAttachments();
 }
 function messageHtml(m,i){
- return `<article class="msg ${m.role}"><div class="msg-avatar">${m.role==='user'?'أنت':'K'}</div><div class="bubble">${esc(m.text)}${m.install?installCardHtml(m.install):''}${m.role==='assistant'?`<div class="msg-actions"><button class="mini-btn" data-copy="${i}">${icon('copy')} نسخ</button><button class="mini-btn" data-regen="${i}">${icon('refresh')} إعادة</button><button class="mini-btn" data-save="${i}">${icon('book')} حفظ</button><span class="small muted">${esc(m.provider||'Kora')}</span></div>`:''}</div></article>`;
+ return `<article class="msg ${m.role}"><div class="msg-avatar">${m.role==='user'?'أنت':'K'}</div><div class="bubble">${esc(m.text)}${m.sources?`<div class="source-chips">${m.sources.map(x=>`<span>${icon('globe')} ${esc(x)}</span>`).join('')}</div>`:''}${m.install?installCardHtml(m.install):''}${m.media?mediaCardHtml(m.media,i):''}${m.role==='assistant'?`<div class="msg-actions"><button class="mini-btn" data-copy="${i}">${icon('copy')} نسخ</button><button class="mini-btn" data-regen="${i}">${icon('refresh')} إعادة</button><button class="mini-btn" data-save="${i}">${icon('book')} حفظ</button><span class="small muted">${esc(m.provider||'Kora')}</span></div>`:''}</div></article>`;
+}
+function mediaCardHtml(media,i){
+ if(media.type==='image')return `<div class="chat-media" data-media-card="${i}"><canvas width="1024" height="1024" data-chat-canvas="${i}"></canvas><div class="card-foot"><button class="mini-btn" data-media-download="${i}">${icon('download')} تنزيل</button><button class="mini-btn" data-media-share="${i}">${icon('send')} مشاركة</button><button class="mini-btn" data-media-regen="${i}">${icon('refresh')} إعادة التوليد</button></div></div>`;
+ return `<div class="chat-media" data-media-card="${i}"><canvas width="1280" height="720" data-chat-video="${i}"></canvas><div class="card-foot"><button class="mini-btn" data-video-play="${i}">${icon('play')} تشغيل</button><button class="mini-btn" data-media-download="${i}">${icon('download')} تنزيل الفيديو</button><button class="mini-btn" data-media-share="${i}">${icon('send')} مشاركة</button><button class="mini-btn" data-media-regen="${i}">${icon('refresh')} إعادة التوليد</button></div></div>`;
 }
 function installCardHtml(id){
  const s=KORA_DATA.skills.find(x=>x.id===id);if(!s)return'';
  const installed=state.installed.has(id);
- return `<div class="install-card"><strong>${icon(s.icon)} ${s.name}</strong><p class="muted">${s.desc}</p><button class="${installed?'ghost-btn':'primary-btn'}" data-install="${id}">${installed?'فتح الاستوديو':'تثبيت المهارة لمرة واحدة'}</button></div>`;
+ return `<div class="install-card"><strong>${icon(s.icon)} ${s.name}</strong><p class="muted">${s.desc}</p><button class="${installed?'ghost-btn':'primary-btn'}" data-install="${id}">${installed?'فتح الاستوديو':'تثبيت المهارة الآن'}</button></div>`;
 }
 function bindMessageActions(){
  $$('[data-copy]').forEach(b=>b.onclick=async()=>{await navigator.clipboard.writeText(activeChat().messages[+b.dataset.copy].text);toast('تم نسخ الرد.')});
  $$('[data-save]').forEach(b=>b.onclick=()=>{addLibrary('رد Kora','محادثة',activeChat().messages[+b.dataset.save].text);toast('حُفظ في المكتبة.')});
  $$('[data-regen]').forEach(b=>b.onclick=()=>{const msgs=activeChat().messages;const prev=[...msgs.slice(0,+b.dataset.regen)].reverse().find(m=>m.role==='user');if(prev){$('#prompt').value=prev.text;sendPrompt()}});
  $$('[data-install]').forEach(b=>b.onclick=()=>installSkill(b.dataset.install,true));
+ $$('[data-chat-canvas]').forEach(c=>drawChatImage(c,activeChat().messages[+c.dataset.chatCanvas]?.media?.prompt||'Kora AI'));
+ $$('[data-chat-video]').forEach(c=>drawChatVideoFrame(c,activeChat().messages[+c.dataset.chatVideo]?.media?.prompt||'Kora AI',0));
+ $$('[data-video-play]').forEach(b=>b.onclick=()=>playChatVideo(+b.dataset.videoPlay));
+ $$('[data-media-download]').forEach(b=>b.onclick=()=>downloadChatMedia(+b.dataset.mediaDownload));
+ $$('[data-media-share]').forEach(b=>b.onclick=async()=>{const m=activeChat().messages[+b.dataset.mediaShare];try{await navigator.share({title:'Kora AI',text:m.media.prompt,url:location.href})}catch{await navigator.clipboard.writeText(location.href);toast('تم نسخ رابط المشاركة.')}});
+ $$('[data-media-regen]').forEach(b=>b.onclick=()=>{const m=activeChat().messages[+b.dataset.mediaRegen];$('#prompt').value=(m.media.type==='image'?'اصنع صورة: ':'اصنع فيديو: ')+m.media.prompt;sendPrompt()});
+}
+
+function drawChatImage(canvas,prompt){
+ const x=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
+ const g=x.createRadialGradient(w*.72,h*.2,20,w*.5,h*.5,w*.85);g.addColorStop(0,'#2b2b33');g.addColorStop(.45,'#0b0b0e');g.addColorStop(1,'#000');x.fillStyle=g;x.fillRect(0,0,w,h);
+ x.strokeStyle='rgba(255,255,255,.18)';x.lineWidth=2;for(let i=0;i<24;i++){x.beginPath();x.arc(w*.68,h*.42,50+i*28,0,Math.PI*2);x.stroke()}
+ x.strokeStyle='#fff';x.lineWidth=10;x.beginPath();x.moveTo(w*.68,h*.18);x.lineTo(w*.88,h*.42);x.lineTo(w*.68,h*.66);x.lineTo(w*.48,h*.42);x.closePath();x.stroke();
+ x.fillStyle='#fff';x.beginPath();x.arc(w*.68,h*.42,18,0,Math.PI*2);x.fill();
+}
+function drawChatVideoFrame(canvas,prompt,p){
+ const x=canvas.getContext('2d'),w=canvas.width,h=canvas.height;
+ const g=x.createRadialGradient(w*.75,h*.2,20,w*.5,h*.5,w*.8);g.addColorStop(0,'#282832');g.addColorStop(1,'#000');x.fillStyle=g;x.fillRect(0,0,w,h);
+ x.strokeStyle='rgba(255,255,255,.25)';x.lineWidth=3;for(let i=0;i<12;i++){x.beginPath();x.arc(w*.72,h*.42,45+i*36+p*35,0,Math.PI*2);x.stroke()}
+ x.strokeStyle='#fff';x.lineWidth=8;x.beginPath();x.moveTo(w*.72,h*.18);x.lineTo(w*.88,h*.42);x.lineTo(w*.72,h*.66);x.lineTo(w*.56,h*.42);x.closePath();x.stroke();
+ x.fillStyle='#fff';x.fillRect(70,h-48,(w-140)*p,6);
+}
+function playChatVideo(i){
+ const canvas=$(`[data-chat-video="${i}"]`);if(!canvas)return;const prompt=activeChat().messages[i].media.prompt;let start=null;
+ const frame=ts=>{if(!start)start=ts;const p=Math.min(1,(ts-start)/8000);drawChatVideoFrame(canvas,prompt,p);if(p<1)requestAnimationFrame(frame)};requestAnimationFrame(frame);
+ if(canvas.captureStream&&window.MediaRecorder){const chunks=[];const rec=new MediaRecorder(canvas.captureStream(30),{mimeType:'video/webm'});rec.ondataavailable=e=>chunks.push(e.data);rec.onstop=()=>{window.__koraChatVideo=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));toast('الفيديو جاهز للتنزيل.')};rec.start();setTimeout(()=>rec.state!=='inactive'&&rec.stop(),8100)}
+}
+function downloadChatMedia(i){
+ const m=activeChat().messages[i];
+ if(m.media.type==='video'&&window.__koraChatVideo){const a=document.createElement('a');a.href=window.__koraChatVideo;a.download='kora-video.webm';a.click();return}
+ const canvas=$(`[data-chat-canvas="${i}"],[data-chat-video="${i}"]`);if(canvas){const a=document.createElement('a');a.href=canvas.toDataURL('image/png');a.download=m.media.type==='image'?'kora-image.png':'kora-video-cover.png';a.click()}
 }
 function renderAttachments(){
  const box=$('#attachPreview');if(!box)return;
@@ -112,29 +148,91 @@ function voiceInput(){
  rec.onerror=()=>toast('تعذر سماع الصوت، حاول مرة أخرى.');rec.start();
 }
 async function sendPrompt(){
- if(state.sending)return;
+ if(state.sending){state.stopStreaming=true;return}
  const input=$('#prompt');const text=input.value.trim();if(!text){toast('اكتب طلبك أولًا.');return}
  const c=activeChat();c.messages.push({role:'user',text});
  if(c.title==='محادثة جديدة')c.title=text.slice(0,42);
- input.value='';state.sending=true;save();renderNav();renderAgent();
- const msgs=$('#messages');const typing=document.createElement('article');typing.className='msg';typing.innerHTML=`<div class="msg-avatar">K</div><div class="bubble" id="streamBubble">جاري التفكير...</div>`;msgs.append(typing);$('#view').scrollTop=$('#view').scrollHeight;
+ input.value='';state.sending=true;state.stopStreaming=false;save();renderNav();renderAgent();
+ const sendBtn=$('#sendBtn');sendBtn.innerHTML=icon('stop');sendBtn.title='إيقاف';sendBtn.setAttribute('aria-label','إيقاف');
+ const msgs=$('#messages');const typing=document.createElement('article');typing.className='msg';typing.innerHTML=`<div class="msg-avatar">K</div><div class="bubble"><div class="thinking-line" id="thinkingLine">جاري التفكير...</div><div id="searchStages"></div><div id="streamText"></div><div id="streamExtra"></div></div>`;msgs.append(typing);$('#view').scrollTop=$('#view').scrollHeight;
+ const wait=ms=>new Promise(r=>setTimeout(r,ms));
  try{
-  const bubble=$('#streamBubble');if(/بحث|ابحث|قارن|أخبار|سعر|الأحدث/.test(text)){bubble.textContent='جاري البحث في الويب...';await new Promise(r=>setTimeout(r,420));bubble.textContent='جاري استخراج المعلومات...';await new Promise(r=>setTimeout(r,420))}else await new Promise(r=>setTimeout(r,650));
-  const res=await KoraAPI.chat(text,{attachments:state.attachments,installed:[...state.installed]});const full=res.text||res.message||'تم تنفيذ الطلب.';bubble.textContent='';for(let i=0;i<full.length;i+=3){bubble.textContent=full.slice(0,i+3);$('#view').scrollTop=$('#view').scrollHeight;await new Promise(r=>setTimeout(r,12))}
   const needed=skillForPrompt(text);
-  c.messages.push({role:'assistant',text:full,provider:'Kora 1.1',install:needed&&!state.installed.has(needed)?needed:null});
+  const isImage=needed==='image-generation',isVideo=needed==='video-generation';
+  const installed=needed&&state.installed.has(needed);
+  await wait(700+Math.random()*400);
+  $('#thinkingLine')?.remove();
+  if(KoraAPI.isSearch(text)){
+   const stages=['جاري البحث في الويب...','جاري استخراج المعلومات...','جاري صياغة النتيجة...'];
+   for(const stage of stages){if(state.stopStreaming)break;const el=$('#searchStages');if(el)el.innerHTML=`<div class="search-stage">${icon('search')} ${stage}</div>`;await wait(520)}
+  }
+  let full='',media=null,install=null,sources=null;
+  if((isImage||isVideo)&&!installed){
+   install=needed;
+   full=isImage?'هذه الصورة تحتاج مهارة Kora Vision. ثبّتها مرة واحدة وستعمل بعدها مباشرة داخل المحادثة.':'هذا الفيديو يحتاج مهارة Kora Cinema. ثبّتها مرة واحدة وستعمل بعدها مباشرة داخل المحادثة.';
+  }else if(isImage&&installed){
+   const stages=['جاري فهم النص','جاري جلب مهارة Kora Vision','جاري التفكير','جاري رسم الصورة'];
+   for(const stage of stages){if(state.stopStreaming)break;const el=$('#searchStages');if(el)el.innerHTML=`<div class="generation-stage">${koraLogo('generating')}<span>${stage}</span></div>`;await wait(620)}
+   full='تم إنشاء الصورة. يمكنك تنزيلها أو مشاركتها أو إعادة توليدها.';
+   media={type:'image',prompt:text};
+  }else if(isVideo&&installed){
+   const el=$('#searchStages');if(el)el.innerHTML=`<div class="generation-stage">${koraLogo('generating')}<span>جاري تحليل الطلب وإعداد التصور السينمائي</span></div>`;
+   await wait(900);
+   const approved=await confirmCinemaPlan(text);
+   if(!approved){full='تم إيقاف إنشاء الفيديو. عدّل الطلب وأرسله من جديد متى شئت.'}
+   else{
+    for(const stage of ['جاري بناء المشاهد','جاري تحريك الإطارات','جاري تصدير الفيديو']){if(state.stopStreaming)break;const e2=$('#searchStages');if(e2)e2.innerHTML=`<div class="generation-stage">${koraLogo('generating')}<span>${stage}</span></div>`;await wait(680)}
+    full='تم إنشاء الفيديو. اضغط تشغيل للمعاينة، أو نزّله وشاركه.';
+    media={type:'video',prompt:text};
+   }
+  }else{
+   const res=await KoraAPI.chat(text,{attachments:state.attachments,installed:[...state.installed]});
+   full=res.text||res.message||'تم تنفيذ الطلب.';sources=res.sources||null;
+   if(needed&&!installed)install=needed;
+  }
+  const stream=$('#streamText');
+  if(stream){stream.textContent='';for(let i=0;i<full.length;i++){if(state.stopStreaming){stream.textContent=full.slice(0,i)+'\n\nتم إيقاف التوليد.';break}stream.textContent=full.slice(0,i+1);$('#view').scrollTop=$('#view').scrollHeight;await wait(16)}}
+  c.messages.push({role:'assistant',text:state.stopStreaming?stream.textContent:full,provider:'Kora 1.1',install,media,sources});
  }catch(e){c.messages.push({role:'assistant',text:'حدث خطأ مؤقت، لكن طلبك محفوظ. جرّب إعادة الإرسال أو حاول مرة أخرى.',provider:'Kora'})}
- state.attachments=[];state.sending=false;save();renderNav();renderAgent();$('#view').scrollTop=$('#view').scrollHeight;
+ state.attachments=[];state.sending=false;state.stopStreaming=false;save();renderNav();renderAgent();$('#view').scrollTop=$('#view').scrollHeight;
+}
+function confirmCinemaPlan(text){
+ return new Promise(resolve=>{
+  modal('تأكيد سيناريو Kora Cinema',`<div class="cinema-plan"><p><strong>المشهد:</strong> ${esc(text)}</p><p><strong>حركة الكاميرا:</strong> اقتراب سينمائي ناعم مع انتقالات سلسة.</p><p><strong>الإضاءة:</strong> تباين فخم بهوية سوداء وأبيض نقي.</p><p><strong>المدة:</strong> 8 ثوانٍ.</p></div><div class="actions mt"><button class="primary-btn" id="cinemaApprove">نعم، ابدأ إنشاء الفيديو</button><button class="ghost-btn" id="cinemaEdit">تعديل الطلب</button></div>`);
+  $('#cinemaApprove').onclick=()=>{closeModal();resolve(true)};
+  $('#cinemaEdit').onclick=()=>{closeModal();resolve(false)};
+ });
 }
 function installSkill(id,open=false){
  const s=KORA_DATA.skills.find(x=>x.id===id);if(!s)return;
- if(!state.installed.has(id)){state.installed.add(id);save();toast(`تم تثبيت مهارة «${s.name}» لمرة واحدة.`)}
+ if(!state.installed.has(id)){
+  state.pendingInstall=id;go('skills');startInstallProgress(id);return;
+ }
  if(open){
    const studio=KORA_DATA.studios.find(st=>st.skill===id);
    if(studio){state.studio=studio.id;go('studios');return}
    if(id==='cloud-os'){go('cloud');return}
    go('skills');
  }else renderView();
+}
+function startInstallProgress(id){
+ const s=KORA_DATA.skills.find(x=>x.id===id);if(!s)return;
+ const host=$('#view .page');if(!host)return;
+ const card=document.createElement('div');card.className='install-progress glow-shimmer';card.id='installProgress';
+ card.innerHTML=`<strong>${icon(s.icon)} تثبيت ${esc(s.name)}</strong><div class="progress mt"><i style="width:0%"></i></div><p class="muted" id="installStage">تنزيل حزمة المهارة… 0%</p>`;
+ host.prepend(card);card.scrollIntoView({behavior:'smooth',block:'center'});
+ let progress=0;
+ const timer=setInterval(()=>{
+  progress=Math.min(100,progress+2);
+  const bar=card.querySelector('.progress i'),stage=card.querySelector('#installStage');
+  if(bar)bar.style.width=progress+'%';
+  if(stage)stage.textContent=(progress<45?'تنزيل حزمة المهارة… ':progress<80?'التحقق والتكامل مع Kora 1.1… ':'التفعيل النهائي… ')+progress+'%';
+  if(progress>=100){
+   clearInterval(timer);state.installed.add(id);state.pendingInstall=null;save();renderNav();
+   toast(`تم تثبيت مهارة «${s.name}» لمرة واحدة.`);
+   renderSkills();
+  }
+ },120);
 }
 function renderSkills(){
  const cats=['الكل',...new Set(KORA_DATA.skills.map(s=>s.category))];
@@ -341,10 +439,10 @@ function commandPalette(){
  render('');$('#cmdSearch').oninput=e=>render(e.target.value);setTimeout(()=>$('#cmdSearch').focus(),0);
 }
 function enterApp(session){localStorage.setItem('kora_session',JSON.stringify(session));$('#authRoot').innerHTML='';$('#app').classList.remove('hidden');$('#profileName').textContent=session.name||'مساحة Kora';$('#profileEmail').textContent=session.email||'وكيل سحابي';$('#profileAvatar').textContent=(session.name||'K').trim().slice(0,1);renderNav();renderView()}
-function authFooter(){return `<footer class="auth-legal"><a href="legal.html">سياسة الخصوصية</a><a href="legal.html">شروط الاستخدام</a><a href="legal.html">سياسة Klear المشتركة</a><span dir="ltr">© 2026 Kora AI</span></footer>`}
-function showLogin(){const root=$('#authRoot');root.innerHTML=`<main class="auth-page"><section class="auth-card"><img class="auth-logo" src="assets/logo.svg" alt=""><h1>تسجيل الدخول إلى Kora AI</h1><form id="loginForm" class="form"><div class="field"><label>البريد الإلكتروني</label><input class="input" id="loginEmail" type="email" dir="ltr" required autocomplete="email"></div><div class="field"><label>كلمة المرور</label><input class="input" id="loginPassword" type="password" required autocomplete="current-password"></div><button class="primary-btn auth-submit">دخول إلى Kora AI</button><button type="button" class="link-btn" id="forgotBtn">نسيت كلمة المرور؟</button></form><button class="ghost-btn auth-switch" id="showSignup">ليس لديك حساب؟ إنشاء حساب جديد</button>${authFooter()}</section></main>`;
+function authFooter(){return `<footer class="auth-legal"><a href="legal.html#privacy">سياسة الخصوصية</a><a href="legal.html#terms">شروط الاستخدام</a><a href="legal.html#klear">سياسة Klear المشتركة</a><span dir="ltr">© 2026 Kora AI</span></footer>`}
+function showLogin(){const root=$('#authRoot');root.innerHTML=`<main class="auth-page"><section class="auth-card"><img class="auth-logo" src="assets/logo.svg" alt=""><h1>تسجيل الدخول إلى Kora AI</h1><form id="loginForm" class="form"><div class="field"><label>البريد الإلكتروني</label><input class="input" id="loginEmail" type="email" dir="ltr" required autocomplete="email"></div><div class="field"><label>كلمة المرور</label><input class="input" id="loginPassword" type="password" required autocomplete="current-password"></div><button class="primary-btn auth-submit">دخول إلى Kora AI</button><button type="button" class="link-btn" id="forgotBtn">نسيت كلمة المرور؟</button></form><button class="ghost-btn auth-switch" id="demoLogin">المتابعة السريعة بحساب تجريبي</button><button class="ghost-btn auth-switch" id="showSignup">ليس لديك حساب؟ إنشاء حساب جديد</button>${authFooter()}</section></main>`;
  $('#loginForm').onsubmit=e=>{e.preventDefault();const email=$('#loginEmail').value.trim();enterApp({id:'u'+Date.now(),name:email.split('@')[0],email,source:'kora',verified:true})};
- $('#showSignup').onclick=showSignup;$('#forgotBtn').onclick=()=>showOtp('استعادة كلمة المرور',()=>showLogin())}
+ $('#demoLogin').onclick=()=>enterApp({id:'demo',name:'ضيف Kora',email:'demo@kora.ai',source:'demo',verified:true});$('#showSignup').onclick=showSignup;$('#forgotBtn').onclick=()=>showOtp('استعادة كلمة المرور',()=>showLogin())}
 function showSignup(){const root=$('#authRoot');root.innerHTML=`<main class="auth-page"><section class="auth-card"><img class="auth-logo" src="assets/logo.svg" alt=""><h1>إنشاء حساب Kora AI</h1><form id="signupForm" class="form"><div class="field"><label>الاسم الكامل</label><input class="input" id="signupName" required autocomplete="name"></div><div class="field"><label>البريد الإلكتروني</label><input class="input" id="signupEmail" type="email" dir="ltr" required autocomplete="email"></div><div class="field"><label>كلمة المرور</label><input class="input" id="signupPassword" type="password" minlength="8" required autocomplete="new-password"></div><button class="primary-btn auth-submit">إنشاء الحساب</button></form><button class="ghost-btn auth-switch" id="showLogin">لديك حساب؟ تسجيل الدخول</button>${authFooter()}</section></main>`;
  $('#showLogin').onclick=showLogin;$('#signupForm').onsubmit=e=>{e.preventDefault();const name=$('#signupName').value.trim(),email=$('#signupEmail').value.trim();showOtp('تحقق من بريدك الإلكتروني',()=>enterApp({id:'u'+Date.now(),name,email,source:'kora',verified:true}))}}
 function showOtp(title,done){let seconds=60;$('#authRoot').innerHTML=`<main class="auth-page"><section class="auth-card"><img class="auth-logo" src="assets/logo.svg" alt=""><h1>${title}</h1><p class="muted">أدخل رمز التحقق المكوّن من 6 أرقام.</p><div class="otp-row" dir="ltr">${'<input class="otp-box" inputmode="numeric" maxlength="1" autocomplete="one-time-code">'.repeat(6)}</div><button class="primary-btn auth-submit" id="otpVerify">تحقق ومتابعة</button><button class="link-btn" id="otpResend" disabled>إعادة الإرسال بعد 60 ثانية</button>${authFooter()}</section></main>`;
