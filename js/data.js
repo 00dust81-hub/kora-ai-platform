@@ -1,11 +1,4 @@
 window.KORA_DATA = {
-  providers: [
-    {id:'openrouter',name:'OpenRouter',role:'عقل الوكيل وتوجيه النماذج',kind:'chat',status:'جاهز للربط عبر الخادم'},
-    {id:'groq',name:'Groq',role:'استجابة سريعة ونماذج مفتوحة',kind:'chat',status:'جاهز للربط عبر الخادم'},
-    {id:'mistral',name:'Mistral AI',role:'تحليل وكتابة وبرمجة',kind:'chat',status:'جاهز للربط عبر الخادم'},
-    {id:'stability',name:'Stability AI',role:'توليد وتحرير الصور',kind:'image',status:'جاهز للربط عبر الخادم'},
-    {id:'elevenlabs',name:'ElevenLabs',role:'صوت طبيعي ودبلجة',kind:'voice',status:'جاهز للربط عبر الخادم'}
-  ],
   studios: [
     {id:'image',name:'استوديو الصور',desc:'توليد صورة من وصف، أنماط وأبعاد وتنزيل فوري.',icon:'image',skill:'image-generation'},
     {id:'video',name:'استوديو الفيديو والمونتاج',desc:'مشاهد وخط زمني ومعاينة متحركة وتصدير WebM.',icon:'video',skill:'video-generation'},
@@ -24,11 +17,11 @@ window.KORA_DATA = {
     ['translation','الترجمة الاحترافية','العقل','ترجمة عربية وإنجليزية مع الحفاظ على الأسلوب.','languages',1],
     ['summarizer','التلخيص الذكي','العقل','تحويل النصوص الطويلة إلى نقاط تنفيذية.','doc',1],
     ['vision','فهم الصور','العقل','قراءة الصور والمستندات ووصف محتواها.','eye',0],
-    ['image-generation','توليد الصور','الوسائط','إنشاء صور من وصف نصي عبر Stability AI.','image',0],
+    ['image-generation','توليد الصور','الوسائط','إنشاء صور من وصف نصي عالي الجودة.','image',0],
     ['image-editing','تحرير الصور','الوسائط','تحسين وتوسيع وتعديل الصور.','wand',0],
     ['video-generation','توليد الفيديو','الوسائط','تحويل الفكرة إلى مشاهد متحركة.','video',0],
     ['video-editing','مونتاج الفيديو','الوسائط','قص وترتيب وعناوين وتصدير.','film',0],
-    ['voice-generation','توليد الصوت','الوسائط','صوت عربي طبيعي عبر ElevenLabs.','mic',0],
+    ['voice-generation','توليد الصوت','الوسائط','صوت عربي طبيعي واضح.','mic',0],
     ['voice-clone','استنساخ الصوت','الوسائط','إنشاء نسخة صوتية بإذن صاحب الصوت.','audio',0],
     ['music','تأليف الموسيقى','الوسائط','مقاطع موسيقية ومؤثرات للمحتوى.','music',0],
     ['avatar','الأفاتار المتحدث','الوسائط','شخصية تقدم النص بصوت وصورة.','user',0],
