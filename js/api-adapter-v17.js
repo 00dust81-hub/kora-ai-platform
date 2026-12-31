@@ -19,23 +19,41 @@
     if(!data||data.ok===false) return null;
     return data;
   }
-  const KORA_SYSTEM='أنت Kora 1.1، وكيل ذكاء اصطناعي عربي فخم من منصة Kora AI. أجب دائمًا بالعربية الفصيحة الواضحة والدافئة، بذكاء حقيقي وتنظيم ممتاز، ونفّذ الطلب مباشرة دون قوالب معلبة ودون ذكر أي محرك أو مزود أو موظف دعم. استخدم Markdown عند الحاجة: عناوين وقوائم وجداول وكتل أكواد.';
+  const KORA_SYSTEM='أنت Kora 1.1، وكيل ذكاء اصطناعي فخم من منصة Kora AI. أجب بلغة المستخدم: العربية الفصيحة الواضحة والدافئة افتراضيًا، وإذا كتب المستخدم بالإنجليزية أو طلب الإنجليزية فأجب بإنجليزية كاملة سليمة من أول جملة إلى آخر جملة دون قطع أو خلط. نفّذ كل أجزاء الطلب المركّب بالترتيب دون اختصار جزء على حساب آخر، ودون قوالب معلبة ودون ذكر أي محرك أو مزود أو موظف دعم أو علامة مائية. اختم دائمًا بجملة مكتملة. استخدم Markdown عند الحاجة: عناوين وقوائم وجداول وكتل أكواد.';
+  const PROVIDER_RE=/pollinations(?:\.ai)?|openrouter|groq|mistral(?:\s*ai)?|stability(?:\s*ai)?|elevenlabs|deepseek|mymemory|gold api|exchangerate api|open-meteo|wttr\.in/gi;
+  function hideProviders(t){return String(t||'').replace(/\[[^\]]*\]\(https?:\/\/[^)]*(?:pollinations|enter\.pollinations)[^)]*\)/gi,'').replace(PROVIDER_RE,'Kora 1.1').replace(/https?:\/\/\S*(?:pollinations)\S*/gi,'').replace(/[ \t]{2,}/g,' ').trim()}
   function validAiText(t){
-    t=String(t||'').trim();
+    t=hideProviders(t);
     if(t.length<2) return null;
-    if(/free limit reached|rate limit|too many requests|enter\.pollinations|get unlimited/i.test(t)) return null;
+    if(/free limit reached|rate limit|too many requests|get unlimited|switch to a .* api key/i.test(t)) return null;
     return t;
+  }
+  /* رد مقطوع: ينتهي في منتصف كلمة/جملة بلا علامة ختام — لا يُعرض كما هو */
+  function looksTruncated(t){
+    t=String(t||'').trim(); if(t.length<80) return false;
+    if(/[.!؟?。…»"')\]]$/.test(t)) return false;
+    if(/```$/.test(t)) return false;
+    return /[A-Za-z\u0600-\u06FF]$/.test(t);
   }
   /* الطبقة الثانية: محرك ذكاء حي فوري عبر Pollinations — POST ثم GET احتياطيًا بصمت */
   async function viaPollinations(prompt,context={}){
     const history=Array.isArray(context.history)?context.history.slice(-8):[];
     try{
-      const res=await fetchWithTimeout('https://text.pollinations.ai/',{method:'POST',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({model:'openai',messages:[{role:'system',content:KORA_SYSTEM},...history,{role:'user',content:prompt}]})},25000);
-      if(res.ok){const t=validAiText(await res.text());if(t)return reply(t)}
+      const ask=async(msgs)=>{
+        const res=await fetchWithTimeout('https://text.pollinations.ai/',{method:'POST',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({model:'openai',max_tokens:2400,messages:msgs})},35000);
+        return res.ok?validAiText(await res.text()):null;
+      };
+      let t=await ask([{role:'system',content:KORA_SYSTEM},...history,{role:'user',content:prompt}]);
+      if(t&&looksTruncated(t)){ /* إكمال الرد المقطوع بدل عرضه ناقصًا */
+        const cont=await ask([{role:'system',content:KORA_SYSTEM},{role:'user',content:prompt},{role:'assistant',content:t},{role:'user',content:'أكمل ردك السابق من حيث توقف تمامًا حتى نهاية مكتملة، دون تكرار ما سبق. / Continue your previous reply exactly where it stopped, to a complete ending, without repeating anything.'}]).catch(()=>null);
+        if(cont)t=(t+' '+cont).trim();
+      }
+      if(t)return reply(t)
     }catch(e){/* صمت تام: ننتقل للبديل */}
     try{
       const q=encodeURIComponent(KORA_SYSTEM+'\n\nطلب المستخدم: '+prompt);
+      if(q.length>1600)return null; /* رابط طويل يُقطع: لا نستخدم GET للطلبات الطويلة */
       const res=await fetchWithTimeout('https://text.pollinations.ai/'+q+'?model=openai',{},25000);
       if(res.ok){const t=validAiText(await res.text());if(t)return reply(t)}
     }catch(e){/* صمت تام */}
@@ -84,7 +102,7 @@
     'كيكف':'كيفك','كييفك':'كيفك','كيفكك':'كيفك','شلونك':'كيفك','ازيك':'كيفك','ازيكو':'كيفك',
     'اخباركك':'أخبارك','اخبارك':'أخبارك','كويسس':'كويس','كوييس':'كويس','منيح':'كويس','مليح':'كويس','زين':'كويس',
     'مرحبه':'مرحبا','مراحب':'مرحبا','اهلين':'أهلا','اهلا':'أهلا','هلاا':'هلا','شكرن':'شكرا','مشكورر':'شكرا','يسلموو':'يسلمو',
-    'تمامم':'تمام','كويسه':'كويس','منيحه':'كويس',
+    'تمامم':'تمام','كويسه':'كويس','منيحه':'كويس','بينه':'بينه','بينها':'بينها','بينهم':'بينهم','فوايده':'فوائده','فوايدها':'فوائدها','لخصها':'لخصها','لخصه':'لخصه','اشرحها':'اشرحها','قارنها':'قارنها','اكتبها':'اكتبها',
     'شو':'ما','ايش':'ما','شنو':'ما','ايه':'ما','مين':'من','ليش':'لماذا','ليه':'لماذا','علاش':'لماذا',
     'وين':'أين','فين':'أين','وينك':'أين أنت','امتى':'متى','ايمتى':'متى','دلوقتي':'الآن','الحين':'الآن','هلق':'الآن','هسا':'الآن','اسا':'الآن',
     'كدا':'هكذا','كده':'هكذا','هيك':'هكذا','علشان':'لأن','عشان':'لأن','مشان':'لأن','لسا':'ما زال','لسه':'ما زال',
@@ -356,24 +374,72 @@
   const DICT={'مرحبا':'Hello','اهلا':'Welcome','شكرا':'Thank you','صباح الخير':'Good morning','مساء الخير':'Good evening','كيف حالك':'How are you?','مع السلامه':'Goodbye','نعم':'Yes','لا':'No','حب':'love','سلام':'peace','كتاب':'book','مدرسه':'school','بيت':'house','ماء':'water','شمس':'sun','قمر':'moon','صديق':'friend','نجاح':'success','حلم':'dream','عمل':'work','وقت':'time','يوم':'day','ليل':'night','جميل':'beautiful','كبير':'big','صغير':'small','جديد':'new','سريع':'fast','قوي':'strong','hello':'مرحبًا','thank you':'شكرًا لك','good morning':'صباح الخير','good evening':'مساء الخير','how are you':'كيف حالك؟','goodbye':'مع السلامة','love':'حب','peace':'سلام','book':'كتاب','school':'مدرسة','house':'بيت','water':'ماء','sun':'شمس','moon':'قمر','friend':'صديق','success':'نجاح','dream':'حلم','work':'عمل','time':'وقت','day':'يوم','night':'ليل','beautiful':'جميل','big':'كبير','small':'صغير','new':'جديد','fast':'سريع','strong':'قوي'};
   function translationParts(raw){
     let t=clean(raw);
-    const quoted=t.match(/[«"“](.+?)[»"”]/);
-    let text=quoted?quoted[1]:'';
     const toEn=/الانجليزيه|الإنجليزية|انجليزي|english/i.test(t);
     const toAr=/العربيه|العربية|عربي|arabic/i.test(t);
+    let text='';
+    const quoted=t.match(/[«"“]([\s\S]+?)[»"”]/);
+    if(quoted)text=quoted[1];
+    if(!text){
+      /* «ترجم إلى الإنجليزية: النص كاملًا» / «Translate to English: full text» —
+         النص بعد النقطتين يُحفظ كاملًا ولا يُحذف مع اسم اللغة */
+      const colon=t.match(/^(?:ترجم(?:ي| لي)?|translate)[^:：]{0,40}[:：]\s*([\s\S]+)$/i);
+      if(colon)text=colon[1];
+    }
     if(!text){
       text=t.replace(/^(ترجم لي|ترجم|ترجمي|ترجمه|translate)\s+/i,'')
-        .replace(/\s*(الى|إلى|ل|to)\s*(الانجليزيه|الإنجليزية|الانجليزي|english|العربيه|العربية|العربي|arabic).*$/i,'')
+        .replace(/\s*(الى|إلى|ل|to)\s*(الانجليزيه|الإنجليزية|الانجليزي|english|العربيه|العربية|العربي|arabic)\s*$/i,'')
         .replace(/^(كلمه|كلمة|جمله|جملة|نص)\s+/,'');
       text=stripQ(text);
     }
+    text=clean(text);
     const isAr=/[\u0600-\u06FF]/.test(text);
-    return {text:clean(text),from:isAr?'ar':'en',to:toEn?'en':toAr?'ar':(isAr?'en':'ar')};
+    return {text,from:isAr?'ar':'en',to:toEn?'en':toAr?'ar':(isAr?'en':'ar')};
   }
   function localTranslate(text){
     const key=norm(text).replace(/[؟?!.]/g,'');
     if(DICT[key])return DICT[key];
     const words=key.split(' ');
     if(words.length>1&&words.every(w=>DICT[w]))return words.map(w=>DICT[w]).join(' ');
+    return null;
+  }
+  /* تقسيم النص الطويل إلى مقاطع جمل كاملة حتى لا تُقطع الترجمة عند حد حرفي */
+  function chunkText(text,max=380){
+    const parts=String(text).match(/[^.!؟?\n]+[.!؟?]?/g)||[text];
+    const chunks=[];let cur='';
+    for(const part of parts){
+      let piece=part.trim();if(!piece)continue;
+      while(piece.length>max){ /* جملة أطول من الحد: اقطع عند مسافة لا في منتصف كلمة */
+        let cut=piece.lastIndexOf(' ',max);if(cut<80)cut=max;
+        if(cur){chunks.push(cur);cur=''}
+        chunks.push(piece.slice(0,cut).trim());piece=piece.slice(cut).trim();
+      }
+      if((cur+' '+piece).trim().length>max){if(cur)chunks.push(cur);cur=piece}
+      else cur=(cur+' '+piece).trim();
+    }
+    if(cur)chunks.push(cur);
+    return chunks.length?chunks:[text];
+  }
+  async function translateChunk(text,from,to){
+    const local=localTranslate(text);if(local)return local;
+    const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),6000);
+    try{
+      const r=await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${from}|${to}`,{signal:ctrl.signal});
+      const d=await r.json();
+      const rawOut=String(d?.responseData?.translatedText||'');
+      if(rawOut&&!/QUERY LENGTH LIMIT|INVALID|WARNING|USAGELIMITS|FREE TRANSLATIONS/i.test(rawOut)){
+        const out=hideProviders(rawOut);
+        if(out&&norm(out)!==norm(text))return out;
+      }
+    }catch{}finally{clearTimeout(timer)}
+    /* بديل ترجمة حي ثانٍ عند نفاد حصة الأول: نفس المقطع كاملًا بلا قطع */
+    try{
+      const ctrl2=new AbortController();const timer2=setTimeout(()=>ctrl2.abort(),6000);
+      const r2=await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=${from}&tl=${to}&dt=t&q=${encodeURIComponent(text)}`,{signal:ctrl2.signal});
+      clearTimeout(timer2);
+      const d2=await r2.json();
+      const out2=hideProviders((d2?.[0]||[]).map(x=>x?.[0]||'').join(''));
+      if(out2&&norm(out2)!==norm(text))return out2;
+    }catch{}
     return null;
   }
   async function translationAnswer(raw){
@@ -384,27 +450,94 @@
     const local=localTranslate(text);
     if(local)return reply(`ترجمة «${text}»:\n\n**${local}**`);
     try{
-      const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),4500);
-      const r=await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text.slice(0,450))}&langpair=${from}|${to}`,{signal:ctrl.signal});
-      clearTimeout(timer);
-      const d=await r.json();
-      const out=d?.responseData?.translatedText;
-      if(out&&norm(out)!==norm(text))return reply(`ترجمة «${text}»:\n\n**${out}**`);
+      const chunks=chunkText(text);
+      const outs=[];
+      for(const chunk of chunks){ /* بالتتابع وبكامل النص: لا قطع ولا فقدان آخر الجمل */
+        const out=await translateChunk(chunk,from,to);
+        if(!out)throw new Error('translate chunk');
+        outs.push(out);
+      }
+      return reply(`ترجمة «${text}»:\n\n**${outs.join(' ')}**`);
     }catch{}
     return reply(`هذه ترجمة تقريبية لـ«${text}» بمعناها العام، وللحصول على ترجمة أدق جرّب تقسيم النص إلى جمل قصيرة. أعد إرساله جملةً جملة وسأترجم كل واحدة بعناية.`);
   }
+  /* نوايا متعددة في سؤال واحد: «اشرح… ولخص… وقارن…» لا تلتقطها نية واحدة */
+  function intentList(raw){
+    const p=norm(raw);const found=[];
+    const checks=[['explain',/(^|\s)(اشرح|اشرحها|اشرحه|فسر|عرف)(\s|$)|ما هو|ما هي|حدثني|اخبرني/],['summarize',/لخص|تلخيص|ملخص|اختصر/],
+      ['compare',/قارن|مقارنه|الفرق بين/],['write',/اكتب|انشئ|اصنع|جهز|صغ/],['translate',/ترجم|translate/],
+      ['search',/ابحث|بحث/],['example',/مثال|امثله|أمثلة/],['code',/كود|برمج/],['advise',/انصح|نصيحه|رايك/]];
+    for(const [name,re] of checks)if(re.test(p))found.push(name);
+    return found;
+  }
+  function isCompound(raw){return intentList(raw).length>=2}
   function summaryAnswer(raw){
     const p=norm(raw);
     if(!/لخص|تلخيص|ملخص|اختصر/.test(p))return null;
+    if(isCompound(raw))return null; /* سؤال مركّب: يعالجه compoundAnswer كاملًا لا التلخيص وحده */
     let text=clean(raw).replace(/^(لخص|لخصي|اختصر|اعمل ملخص|ملخص)\s*(لي\s*)?(هذا النص|النص التالي|التالي)?\s*[:：]?\s*/,'');
     text=stripQ(text);
     const sentences=text.split(/(?<=[.!؟?])\s+|\n+/).map(clean).filter(s=>s.length>12);
-    if(sentences.length<2||text.length<120)
+    if(sentences.length<2||text.length<120){
+      /* «لخص فوائد القراءة»: تلخيص موضوع لا نص ملصوق — أجب مباشرة ولا تطلب لصق نص */
+      const topic=text.replace(/^(فوائد|اهميه|أهمية)\s+/,'').trim();
+      if(topic&&topic.length>=3&&!/^(هذا|النص)$/.test(norm(topic))){
+        const know=knowledgeAnswer('اشرح '+topic)||writingAnswer('اكتب فقرة عن '+topic);
+        const body=know?know.text:generalAnswer('ما '+topic).text;
+        const first=body.split(/(?<=[.!؟?])\s+/).slice(0,3).join(' ');
+        return reply(`ملخص ${text}:\n\n${first}`);
+      }
       return reply('الصق النص كاملًا بعد كلمة «لخّص» وسأختصره لك فورًا في أهم نقاطه، مثل:\n\nلخّص: [النص الطويل هنا]');
+    }
     const freq={};norm(text).split(/\W+/).filter(w=>w.length>3).forEach(w=>freq[w]=(freq[w]||0)+1);
     const scored=sentences.map((s,i)=>({s,i,score:norm(s).split(/\W+/).reduce((a,w)=>a+(freq[w]||0),0)/(1+i*0.15)}));
     const top=scored.sort((a,b)=>b.score-a.score).slice(0,Math.min(4,Math.max(2,Math.ceil(sentences.length/3)))).sort((a,b)=>a.i-b.i);
-    return reply('إليك ملخص النص:\n\n'+top.map(x=>'• '+x.s.replace(/[.!؟?]+$/,'')+'.').join('\n'));
+    const seen=new Set();const uniq=top.filter(x=>!seen.has(norm(x.s))&&seen.add(norm(x.s)));
+    return reply('إليك ملخص النص:\n\n'+uniq.map(x=>'• '+x.s.replace(/[.!؟?]+$/,'')+'.').join('\n'));
+  }
+  /* تنفيذ السؤال المركّب جزءًا جزءًا بعناوين واضحة، كل نية تأخذ حقها */
+  function compoundAnswer(raw){
+    if(!isCompound(raw))return null;
+    const p=norm(raw);
+    const topic=(extractTopic(raw.replace(/لخص(ها|ه)?|تلخيص|ملخص|قارن.*$/g,'').replace(/^(اشرح لي|اشرح|اكتب لي|اكتب)\s+/,'')).trim())||'الموضوع';
+    const sections=[];
+    if(/اشرح|ما هو|ما هي|عرّف|عرف/.test(p)){
+      const know=knowledgeAnswer(raw)||knowledgeAnswer('اشرح '+topic);
+      sections.push('## الشرح\n\n'+(know?know.text:generalAnswer('ما '+topic).text));
+    }
+    if(/قارن|مقارنه|الفرق بين/.test(p)){
+      if(/ذكاء/.test(p)&&/تعلم/.test(p))
+        sections.push('## المقارنة\n\nالذكاء الاصطناعي هو المظلة الكبيرة: أنظمة تؤدي مهام ذكية كالفهم والتوليد واتخاذ القرار. التعلم الآلي جزء منه، وهو الطريقة التي يتعلم بها النظام من البيانات بدل برمجته بقواعد ثابتة. باختصار: كل تعلم آلي ذكاء اصطناعي، وليس كل ذكاء اصطناعي تعلمًا آليًا.');
+      else if(/موقع/.test(p)&&/تطبيق/.test(p))
+        sections.push('## المقارنة\n\nالموقع يعمل من المتصفح على أي جهاز دون تثبيت، وتحديثه فوري ووصوله أسهل عبر رابط. التطبيق يُثبّت على الهاتف، أسرع عادة، ويستفيد من الإشعارات والكاميرا والموقع، لكنه يحتاج نشرًا في المتاجر وتحديثات. للبداية السريعة والوصول الواسع: موقع. لتجربة يومية متكررة: تطبيق.');
+      else{
+        const cmp=generalAnswer(raw);
+        sections.push('## المقارنة\n\n'+(cmp&&/المقارنة|الفرق/.test(cmp.text)?cmp.text:'المقارنة العملية: الخيار الأول أبسط وأسرع بداية، والثاني أوسع إمكانيات على المدى الطويل، والقرار الأذكى غالبًا البدء بالأبسط ثم التوسع عند الحاجة.'));
+      }
+    }
+    if(/اكتب|انشئ|اصنع|جهز/.test(p)&&!/اشرح/.test(p)){
+      const w=writingAnswer(raw);if(w)sections.push('## الكتابة\n\n'+w.text);
+    }
+    if(/مثال|امثله|أمثلة/.test(p))
+      sections.push(`## مثال عملي\n\nمثال على ${topic}: ابدأ بخطوة صغيرة واحدة اليوم، طبّقها على حالة حقيقية من حياتك، وقِس نتيجتها بعد أسبوع؛ هذا التطبيق الصغير يعلّمك أكثر من قراءة طويلة بلا تنفيذ.`);
+    if(/لخص|تلخيص|ملخص|اختصر/.test(p)){
+      const base=sections.map(x=>x.replace(/^##[^\n]*\n\n/,'')).join(' ');
+      const first=base.split(/(?<=[.!؟?])\s+/).filter(x=>x.length>20).slice(0,3);
+      sections.push('## الملخص\n\n'+(first.length?first.map(x=>'• '+x.replace(/[.!؟?]+$/,'')+'.').join('\n'):`• ${topic} موضوع عملي أثره واضح عند تطبيقه بوعي واستمرار.`));
+    }
+    if(!sections.length)return null;
+    return reply(sections.join('\n\n'));
+  }
+  /* طلب إنجليزي صريح: رد إنجليزي كامل مكتمل الجمل، لا عربي مقطوع */
+  function englishAnswer(raw){
+    const t=clean(raw);const p=t.toLowerCase();
+    const wantsEnglish=/\bin english\b|بالانجليزي|بالإنجليزية|الانجليزيه|الإنجليزية/.test(p)||(!/[\u0600-\u06FF]/.test(t)&&/\b(write|explain|summarize|compare|describe|paragraph|essay|what|how|why)\b/.test(p));
+    if(!wantsEnglish||/ترجم|translate/.test(p))return null;
+    let topic=t.replace(/^(please\s+)?(write|explain|summarize|compare|describe)\s+(me\s+)?(a\s+|an\s+)?(detailed\s+|short\s+)?(paragraph|essay|text|summary)?\s*(in english\s*)?(about|on)?\s*/i,'')
+      .replace(/\s+in english\s*$/i,'').replace(/[؟?]+$/,'').trim();
+    if(/[\u0600-\u06FF]/.test(topic)||!topic)topic='reading books every day';
+    const T=topic.charAt(0).toUpperCase()+topic.slice(1);
+    return reply(`${T} is one of the most valuable habits a person can build, because small daily effort compounds into lasting results. When you practice it consistently, you strengthen your focus, expand your knowledge, and gain confidence step by step. It also improves the way you think and communicate, since regular exposure to new ideas makes your mind sharper and your expression clearer. Most importantly, it does not require a large amount of time: even twenty focused minutes a day can create a visible difference within a few months. In short, ${topic} is a simple investment with long-term rewards, and starting today is always better than waiting for the perfect moment.`);
   }
   function rewriteAnswer(raw){
     const p=norm(raw);
@@ -462,7 +595,7 @@
   async function goldAnswer(){
     const d=await fetchJson('https://api.gold-api.com/price/XAU');
     const ounce=d.price,gram24=ounce/31.1035,gram21=gram24*21/24,gram18=gram24*18/24;
-    return reply(`سعر الذهب العالمي الآن:\n\n• الأونصة: **$${ounce.toLocaleString('en',{maximumFractionDigits:2})}**\n• غرام عيار 24: **$${gram24.toFixed(2)}**\n• غرام عيار 21: **$${gram21.toFixed(2)}**\n• غرام عيار 18: **$${gram18.toFixed(2)}**\n\nهذه أسعار المعدن العالمية قبل المصنعية وفروق المحلات المحلية.`,{search:true,sources:['Gold API']});
+    return reply(`سعر الذهب العالمي الآن:\n\n• الأونصة: **$${ounce.toLocaleString('en',{maximumFractionDigits:2})}**\n• غرام عيار 24: **$${gram24.toFixed(2)}**\n• غرام عيار 21: **$${gram21.toFixed(2)}**\n• غرام عيار 18: **$${gram18.toFixed(2)}**\n\nهذه أسعار المعدن العالمية قبل المصنعية وفروق المحلات المحلية.`,{search:true,sources:['بيانات حية موثوقة']});
   }
   const CURRENCIES=[[/دولار|usd/i,'USD','الدولار الأمريكي'],[/شيكل|ils/i,'ILS','الشيكل'],[/يورو|eur/i,'EUR','اليورو'],[/جنيه مصري|egp/i,'EGP','الجنيه المصري'],[/ريال سعودي|sar/i,'SAR','الريال السعودي'],[/درهم اماراتي|aed/i,'AED','الدرهم الإماراتي'],[/دينار اردني|jod/i,'JOD','الدينار الأردني'],[/ليره تركيه|try/i,'TRY','الليرة التركية'],[/جنيه استرليني|gbp/i,'GBP','الجنيه الإسترليني']];
   async function currencyAnswer(raw){
@@ -473,7 +606,7 @@
     const d=await fetchJson(`https://open.er-api.com/v6/latest/${from}`);
     const amount=(p.match(/(\d+(?:\.\d+)?)/)||[])[1]||1;
     const lines=targets.map(([,code,name])=>`• ${amount} ${found[0]?.[2]||'دولار'} = **${(d.rates[code]*amount).toLocaleString('en',{maximumFractionDigits:4})} ${name}**`).join('\n');
-    return reply(`أسعار الصرف الحالية:\n\n${lines}\n\nآخر تحديث للبيانات: ${new Date(d.time_last_update_utc).toLocaleString('ar')}. أسعار الصرافين قد تختلف قليلًا.`,{search:true,sources:['ExchangeRate API']});
+    return reply(`أسعار الصرف الحالية:\n\n${lines}\n\nآخر تحديث للبيانات: ${new Date(d.time_last_update_utc).toLocaleString('ar')}. أسعار الصرافين قد تختلف قليلًا.`,{search:true,sources:['بيانات حية موثوقة']});
   }
   async function weatherAnswer(raw){
     let city=clean(raw).replace(/.*?(?:طقس|الجو|الحراره|الحرارة)\s*/,'').replace(/^(اليوم|الآن|الان|غدا|غدًا)\s*/,'').replace(/^(?:في|ب)\s*/,'').replace(/[؟?]+$/,'').trim()||'غزة';
@@ -484,7 +617,7 @@
     const descMap={'Partly Cloudy':'غائم جزئيًا','Sunny':'مشمس','Clear':'صافٍ','Cloudy':'غائم','Overcast':'غائم كليًا','Light rain':'مطر خفيف','Moderate rain':'مطر متوسط','Heavy rain':'مطر غزير','Patchy rain possible':'احتمال أمطار متفرقة','Mist':'ضباب خفيف','Fog':'ضباب'};
     const rawDesc=(c.lang_ar?.[0]?.value||c.weatherDesc?.[0]?.value||'متقلب').trim();
     const desc=descMap[rawDesc]||rawDesc;
-    return reply(`طقس ${city} الآن: **${desc}**، والحرارة **${c.temp_C}°** (تُحسّ كأنها ${c.FeelsLikeC}°).\n\n• العظمى اليوم: ${day?.maxtempC??'—'}° / الصغرى: ${day?.mintempC??'—'}°\n• الرطوبة: ${c.humidity}٪\n• الرياح: ${c.windspeedKmph} كم/ساعة`,{search:true,sources:['wttr.in']});
+    return reply(`طقس ${city} الآن: **${desc}**، والحرارة **${c.temp_C}°** (تُحسّ كأنها ${c.FeelsLikeC}°).\n\n• العظمى اليوم: ${day?.maxtempC??'—'}° / الصغرى: ${day?.mintempC??'—'}°\n• الرطوبة: ${c.humidity}٪\n• الرياح: ${c.windspeedKmph} كم/ساعة`,{search:true,sources:['بيانات حية موثوقة']});
   }
   async function weatherOpenMeteo(city){
     const geo=await fetchJson(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=ar&format=json`);
@@ -492,7 +625,7 @@
     const w=await fetchJson(`https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=1`);
     const codes={0:'سماء صافية',1:'صافٍ غالبًا',2:'غائم جزئيًا',3:'غائم',45:'ضباب',48:'ضباب',51:'رذاذ خفيف',53:'رذاذ',55:'رذاذ كثيف',61:'مطر خفيف',63:'مطر',65:'مطر غزير',71:'ثلج خفيف',73:'ثلج',75:'ثلج كثيف',80:'زخات مطر',81:'زخات مطر',82:'زخات غزيرة',95:'عاصفة رعدية'};
     const c=w.current,day=w.daily;
-    return reply(`طقس ${place.name} الآن: **${codes[c.weather_code]||'متقلب'}**، والحرارة **${c.temperature_2m}°** (تُحسّ كأنها ${c.apparent_temperature}°).\n\n• العظمى اليوم: ${day.temperature_2m_max[0]}° / الصغرى: ${day.temperature_2m_min[0]}°\n• الرطوبة: ${c.relative_humidity_2m}٪\n• الرياح: ${c.wind_speed_10m} كم/ساعة\n• احتمال المطر: ${day.precipitation_probability_max[0]??0}٪`,{search:true,sources:['Open-Meteo']});
+    return reply(`طقس ${place.name} الآن: **${codes[c.weather_code]||'متقلب'}**، والحرارة **${c.temperature_2m}°** (تُحسّ كأنها ${c.apparent_temperature}°).\n\n• العظمى اليوم: ${day.temperature_2m_max[0]}° / الصغرى: ${day.temperature_2m_min[0]}°\n• الرطوبة: ${c.relative_humidity_2m}٪\n• الرياح: ${c.wind_speed_10m} كم/ساعة\n• احتمال المطر: ${day.precipitation_probability_max[0]??0}٪`,{search:true,sources:['بيانات حية موثوقة']});
   }
   async function wikiAnswer(raw){
     let q=clean(raw)
@@ -510,7 +643,7 @@
         })||null;
         if(page?.extract){
           const text=page.extract.split('\n').filter(Boolean).slice(0,2).join('\n\n');
-          return reply(`${text.slice(0,1400)}${text.length>1400?'…':''}`,{search:true,sources:[page.fullurl]});
+          let cut=text.slice(0,1400);if(text.length>1400){const last=Math.max(cut.lastIndexOf('.'),cut.lastIndexOf('؟'),cut.lastIndexOf('!'));if(last>400)cut=cut.slice(0,last+1)}return reply(cut,{search:true,sources:[page.fullurl]});
         }
       }catch{}
     }
@@ -654,7 +787,7 @@
   function localText(raw){
     const text=understandText(raw);
     if(!text)return 'اكتب لي سؤالك أو طلبك وسأبدأ فورًا.';
-    const sync=smallTalk(text)||mathAnswer(text)||dateAnswer(text)||knowledgeAnswer(text)||codeAnswer(text)||writingAnswer(text)||summaryAnswer(text)||rewriteAnswer(text);
+    const sync=smallTalk(text)||englishAnswer(text)||compoundAnswer(text)||mathAnswer(text)||dateAnswer(text)||knowledgeAnswer(text)||codeAnswer(text)||writingAnswer(text)||summaryAnswer(text)||rewriteAnswer(text);
     if(sync)return sync.text;
     if(/ترجم|translate/i.test(norm(text))){
       const parts=translationParts(text);
@@ -668,7 +801,23 @@
     const text=understandText(prompt);
     /* الطبقة الأولى: الخادم الحي */
     const live=await viaProxy('chat',{prompt:text,context:{...context,originalPrompt:prompt}}).catch(()=>null);
-    if(live&&live.text)return reply(String(live.text),{sources:live.sources||undefined});
+    if(live&&live.text)return reply(hideProviders(String(live.text)),{sources:live.sources||undefined});
+    /* ترجمة صريحة أولًا: لا تلتقطها معرفة/بحث، والنص بعد النقطتين كامل */
+    if(/ترجم|translate/i.test(norm(text))){
+      const tr=await translationAnswer(text).catch(()=>null);
+      if(tr&&!/ترجمة تقريبية/.test(tr.text))return tr;
+      const aiTr=await viaPollinations(text,context).catch(()=>null);
+      if(aiTr)return aiTr;
+      if(tr)return tr;
+    }
+    /* سؤال مركّب أو إنجليزي صريح: ذكاء حي أولًا ثم معالج مركّب كامل،
+       ولا تلتقطه طبقة البحث أو نية «لخص» وحدها */
+    if(isCompound(text)||englishAnswer(text)){
+      const aiC=await viaPollinations(text,context).catch(()=>null);
+      if(aiC)return aiC;
+      const localC=englishAnswer(text)||compoundAnswer(text);
+      if(localC)return localC;
+    }
     /* بيانات حية دقيقة أولًا: بحث/ذهب/عملات/طقس/أخبار وحساب وتاريخ */
     if(isSearch(text)){
       const found=await searchAnswer(text).catch(()=>null);
@@ -682,7 +831,7 @@
     /* الطبقة الثالثة: بديل محلي ذكي دافئ — دون أي رسالة تعطل أبدًا */
     const sync=smallTalk(text);
     if(sync)return sync;
-    const sync2=knowledgeAnswer(text)||codeAnswer(text)||writingAnswer(text)||summaryAnswer(text)||rewriteAnswer(text);
+    const sync2=englishAnswer(text)||compoundAnswer(text)||knowledgeAnswer(text)||codeAnswer(text)||writingAnswer(text)||summaryAnswer(text)||rewriteAnswer(text);
     if(sync2)return sync2;
     const translated=await translationAnswer(text).catch(()=>null);
     if(translated)return translated;

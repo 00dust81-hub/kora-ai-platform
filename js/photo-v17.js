@@ -1,6 +1,6 @@
 /* Kora Vision / Cinema v17 — توليد صور AI حقيقية واقعية من وصف المستخدم.
    الوصف العربي يُترجم إلى برومت إنجليزي سينمائي، والصورة تُولّد فعليًا
-   عبر Pollinations بمقاس صادق وبذرة فريدة لكل طلب. لا رسوم كرتونية. */
+   بمقاس صادق وبذرة فريدة لكل طلب، وتُعرض نظيفة بهوية Kora فقط. لا رسوم كرتونية. */
 (function(){
 'use strict';
 const SIZES={'16:9':[1344,768],'1:1':[1024,1024],'9:16':[768,1344]};
@@ -100,7 +100,7 @@ function imageUrl(prompt,opts={}){
  const seed=numericSeed(opts.seed);
  const en=opts.english||englishPrompt(prompt,opts.style);
  return 'https://image.pollinations.ai/prompt/'+encodeURIComponent(en)
-  +'?width='+size[0]+'&height='+size[1]+'&nologo=true&enhance=true&seed='+seed;
+  +'?width='+size[0]+'&height='+size[1]+'&nologo=true&private=true&enhance=true&seed='+seed+'&referrer=kora-ai';
 }
 function loadImage(url,timeoutMs=90000){
  return new Promise((resolve,reject)=>{
@@ -131,16 +131,28 @@ async function generateImage(prompt,opts={}){
    ratio,seed:opts.seed||'',style:opts.style||styleFor(prompt),
    english:englishPrompt(prompt,opts.style),credit:'Kora Vision · توليد AI واقعي'};
 }
+/* رسم نظيف: قصّ تركيبي من أعلى الصورة يستبعد الشريط السفلي تمامًا،
+   فلا يظهر أي اسم مزود أو علامة في العرض أو التنزيل أو المشاركة */
+function drawClean(x,img,w,h){
+ const cropH=Math.floor(img.naturalHeight*0.92);
+ const scale=Math.max(w/img.naturalWidth,h/cropH);
+ const dw=img.naturalWidth*scale,dh=cropH*scale;
+ x.fillStyle='#000';x.fillRect(0,0,w,h);
+ x.drawImage(img,0,0,img.naturalWidth,cropH,(w-dw)/2,(h-dh)/2,dw,dh);
+}
+async function cleanDataUrl(prompt,opts={}){
+ const gen=await generateImage(prompt,opts);
+ const canvas=document.createElement('canvas');
+ canvas.width=gen.width;canvas.height=Math.floor(gen.height*0.92);
+ drawClean(canvas.getContext('2d'),gen.img,canvas.width,canvas.height);
+ return {...gen,url:canvas.toDataURL('image/png'),width:canvas.width,height:canvas.height,credit:'Kora Vision · توليد AI واقعي'};
+}
 async function drawPhoto(canvas,prompt,seed='',style=''){
  const ratio=canvas.width===canvas.height?'1:1':(canvas.height>canvas.width?'9:16':'16:9');
  const gen=await generateImage(prompt,{seed,style:style||undefined,ratio});
- const x=canvas.getContext('2d');
- x.fillStyle='#000';x.fillRect(0,0,canvas.width,canvas.height);
- const scale=Math.max(canvas.width/gen.img.naturalWidth,canvas.height/gen.img.naturalHeight);
- const dw=gen.img.naturalWidth*scale,dh=gen.img.naturalHeight*scale;
- x.drawImage(gen.img,(canvas.width-dw)/2,(canvas.height-dh)/2,dw,dh);
+ drawClean(canvas.getContext('2d'),gen.img,canvas.width,canvas.height);
  return {url:gen.url,source:'Kora Vision',style:gen.style,
-   quality:gen.width+'×'+gen.height,width:gen.width,height:gen.height};
+   quality:canvas.width+'×'+canvas.height,width:canvas.width,height:canvas.height};
 }
 /* ثلاث لقطات سينمائية لنفس الموضوع — أساس فيديو Kora Cinema */
 function scenePrompts(prompt,style){
@@ -170,8 +182,9 @@ function drawKenBurns(x,imgs,w,h,p,title=''){
   const panX=(lp-0.5)*w*0.05*dir, panY=(lp-0.5)*h*0.03;
   const scale=Math.max(w/img.naturalWidth,h/img.naturalHeight)*zoom;
   const dw=img.naturalWidth*scale,dh=img.naturalHeight*scale;
+  const cropH=Math.floor(img.naturalHeight*0.92);
   x.save();x.globalAlpha=alpha;
-  x.drawImage(img,(w-dw)/2+panX,(h-dh)/2+panY,dw,dh);
+  x.drawImage(img,0,0,img.naturalWidth,cropH,(w-dw)/2+panX,(h-dh)/2+panY,dw,dh);
   x.restore();
  };
  x.fillStyle='#000';x.fillRect(0,0,w,h);
@@ -194,7 +207,7 @@ function drawKenBurns(x,imgs,w,h,p,title=''){
  x.fillStyle='#fff';x.fillRect(w*0.06,h-26,w*0.88*p,5);
 }
 function variationFor(prompt,seed){return{seed:String(seed||''),style:styleFor(prompt),internal:false}}
-window.KoraPhoto={styleFor,variationFor,drawPhoto,generateImage,generateScenes,
+window.KoraPhoto={styleFor,variationFor,drawPhoto,drawClean,cleanDataUrl,generateImage,generateScenes,
  drawKenBurns,imageUrl,englishPrompt,loadImage,SIZES,
  fetchPhotos:async()=>[],loadPhotos:async()=>[],fetchVideo:async()=>null};
 })();

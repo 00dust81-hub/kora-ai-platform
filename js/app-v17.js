@@ -21,6 +21,7 @@ function cleanAssistantText(text){let t=String(text||'');
  t=t.replace(/^أنا موظف الدعم والصيانة\.[^\n]*$/,'حدث خلل مؤقت، لكن طلبك محفوظ. أعد إرساله وسأكمل معك مباشرة.');
  t=t.replace(/^أوقف موظف الأمن السيبراني تنفيذ هذا الطلب[^\n]*$/,'لا أستطيع تنفيذ هذا الطلب بصيغته الحالية. إذا كان هدفك تعليميًا، صِغه بشكل آمن وسأساعدك.');
  t=t.replace(/\n\nهذه نسخة تجريبية[^\n]*/g,'');
+ t=t.replace(/\[[^\]]*\]\(https?:\/\/[^)]*(?:pollinations)[^)]*\)/gi,'').replace(/pollinations(?:\.ai)?|openrouter|groq|mistral(?:\s*ai)?|stability(?:\s*ai)?|elevenlabs|deepseek|mymemory|gold api|exchangerate api|open-meteo|wttr\.in/gi,'Kora 1.1').replace(/https?:\/\/\S*pollinations\S*/gi,'');
  t=t.replace(/ولّد فريق الصورة والتصميم هذه الصورة داخليًا في Kora دون API خارجي\./g,'هذه صورتك جاهزة.');
  t=t.replace(/ولّد فريق الموشن جرافيك هذا الفيديو داخليًا في Kora دون API خارجي\./g,'هذا الفيديو جاهز.');
  // منع تكرار الكلام مرتين: فقرات/جمل مكررة متتالية أو نص مكرر بالكامل
@@ -44,7 +45,7 @@ let state={
  cloud:{running:true,window:'browser',z:5,log:['Kora Cloud OS جاهز.','تم تشغيل جلسة آمنة معزولة.']},
  attachments:[], sending:false, stopStreaming:false, pendingInstall:null
 };
-state.chats.forEach(c=>{c.messages=(c.messages||[]).map(m=>m.role==='assistant'?{...m,text:cleanAssistantText(m.text),provider:'Kora 1.1',support:undefined,security:undefined}:m)});
+state.chats.forEach(c=>{c.messages=(c.messages||[]).map(m=>m.role==='assistant'?{...m,text:cleanAssistantText(m.text),provider:'Kora 1.1',support:undefined,security:undefined,sources:(m.sources||[]).map(x=>/pollinations|gold api|exchangerate|open-meteo|wttr/i.test(x)?'بيانات حية موثوقة':x),media:m.media?{...m.media,credit:'Kora Vision · توليد AI واقعي',poster:/pollinations/.test(m.media.poster||'')?undefined:m.media.poster,url:/pollinations/.test(m.media.url||'')?undefined:m.media.url}:m.media}:m)});
 function save(){store.set('installed',[...state.installed]);store.set('chats',state.chats);store.set('activeChat',state.activeChat);store.set('projects',state.projects);store.set('tasks',state.tasks);store.set('library',state.library);store.set('settings',state.settings)}
 function toast(msg){const root=$('#toastRoot');root.innerHTML='';const t=document.createElement('div');t.className='toast';t.textContent=msg;root.append(t);setTimeout(()=>t.remove(),4200)}
 function modal(title,body){$('#modalRoot').innerHTML=`<div class="modal-back" id="modalBack"><div class="modal" role="dialog" aria-modal="true"><div class="modal-head"><h2>${esc(title)}</h2><button class="icon-btn" id="modalClose" aria-label="إغلاق">${icon('x')}</button></div>${body}</div></div>`;$('#modalClose').onclick=closeModal;$('#modalBack').onclick=e=>{if(e.target.id==='modalBack')closeModal()}}
@@ -162,7 +163,7 @@ function renderAgent(){
  bindMessageActions();renderAttachments();const ms=$('#messagesScroll');if(ms)ms.scrollTop=ms.scrollHeight;
 }
 function messageHtml(m,i){
- return `<article class="msg ${m.role}"><div class="msg-avatar">${m.role==='user'?'أنت':'K'}</div><div class="bubble">${m.role==='assistant'?renderMarkdown(cleanAssistantText(m.text)):esc(m.text).replace(/\n/g,'<br>')}${m.sources?`<div class="source-chips">${m.sources.map(x=>`<span>${icon('globe')} ${esc(x)}</span>`).join('')}</div>`:''}${m.install?installCardHtml(m.install):''}${m.media?mediaCardHtml(m.media,i):''}${m.role==='assistant'?`<div class="msg-actions"><button class="mini-btn" data-copy="${i}">${icon('copy')} نسخ</button><button class="mini-btn" data-regen="${i}">${icon('refresh')} إعادة</button><button class="mini-btn" data-save="${i}">${icon('book')} حفظ</button><span class="small muted">Kora 1.1</span></div>`:''}</div></article>`;
+ return `<article class="msg ${m.role}"><div class="msg-avatar">${m.role==='user'?'أنت':'K'}</div><div class="bubble">${m.role==='assistant'?renderMarkdown(cleanAssistantText(m.text)):esc(m.text).replace(/\n/g,'<br>')}${m.sources?`<div class="source-chips">${m.sources.map((x,si)=>/^https?:/.test(x)?`<a href="${esc(x)}" target="_blank" rel="noopener">${icon('globe')} المصدر ${si+1}</a>`:`<span>${icon('globe')} ${esc(x)}</span>`).join('')}</div>`:''}${m.install?installCardHtml(m.install):''}${m.media?mediaCardHtml(m.media,i):''}${m.role==='assistant'?`<div class="msg-actions"><button class="mini-btn" data-copy="${i}">${icon('copy')} نسخ</button><button class="mini-btn" data-regen="${i}">${icon('refresh')} إعادة</button><button class="mini-btn" data-save="${i}">${icon('book')} حفظ</button><span class="small muted">Kora 1.1</span></div>`:''}</div></article>`;
 }
 function mediaCardHtml(media,i){
  const seed=media.seed||'';
@@ -275,8 +276,8 @@ async function downloadChatMedia(i){
   let canvas=document.createElement('canvas');
   canvas.width=m.media.width||1344;canvas.height=m.media.height||768;
   const img=await KoraPhoto.loadImage(m.media.url||KoraPhoto.imageUrl(m.media.prompt,{seed:m.media.seed}));
-  canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
-  canvas.getContext('2d').drawImage(img,0,0);
+  canvas.width=img.naturalWidth;canvas.height=Math.floor(img.naturalHeight*0.92);
+  KoraPhoto.drawClean(canvas.getContext('2d'),img,canvas.width,canvas.height);
   canvas.toBlob(blob=>{if(blob){saveBlob(blob,'kora-image.png');toast('بدأ تنزيل الصورة PNG.')}else toast('تعذر تجهيز الصورة.')},'image/png');
  }catch(e){toast('تعذر إنشاء WebM في هذا المتصفح، جرّب Chrome أو Edge.');if(btn){btn.disabled=false;btn.innerHTML=icon('download')+' تنزيل الفيديو WebM'}}
 }
@@ -285,7 +286,7 @@ async function shareChatMedia(i){
  try{
   let blob,file;
   if(m.media.type==='video'){if(m.media.url){try{const r=await fetch(m.media.url);blob=r.ok?await r.blob():await ensureChatVideo(i)}catch(e){blob=await ensureChatVideo(i)}}else blob=await ensureChatVideo(i);file=new File([blob],'kora-video.webm',{type:'video/webm'})}
-  else{const img=await KoraPhoto.loadImage(m.media.url||KoraPhoto.imageUrl(m.media.prompt,{seed:m.media.seed}));const canvas=document.createElement('canvas');canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;canvas.getContext('2d').drawImage(img,0,0);blob=await new Promise(r=>canvas.toBlob(r,'image/png'));if(blob)file=new File([blob],'kora-image.png',{type:'image/png'})}
+  else{const img=await KoraPhoto.loadImage(m.media.url||KoraPhoto.imageUrl(m.media.prompt,{seed:m.media.seed}));const canvas=document.createElement('canvas');canvas.width=img.naturalWidth;canvas.height=Math.floor(img.naturalHeight*0.92);KoraPhoto.drawClean(canvas.getContext('2d'),img,canvas.width,canvas.height);blob=await new Promise(r=>canvas.toBlob(r,'image/png'));if(blob)file=new File([blob],'kora-image.png',{type:'image/png'})}
   if(file&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({title:'Kora AI',text:m.media.prompt,files:[file]});return}
   if(navigator.share){await navigator.share({title:'Kora AI',text:m.media.prompt,url:location.href});return}
   await navigator.clipboard.writeText(location.href);toast('تم نسخ رابط المشاركة.');
@@ -344,8 +345,8 @@ async function sendPrompt(){
    for(const stage of stages){if(state.stopStreaming)break;const el=$('#searchStages');if(el)el.innerHTML=`<div class="generation-stage">${koraLogo('generating')}<span>${stage}</span></div>`;await wait(420)}
    const seedI=uniqueSeed();
    const styleMatch=text.match(/واقعي|سينمائي|ذهبي|ليلي|أبيض وأسود|حيوي/);
-   const gen=await window.KoraWorkforce?.execute(text,'image',async()=>KoraPhoto.generateImage(text,{seed:seedI,style:styleMatch?styleMatch[0]:undefined,ratio:'16:9'}))
-     ||await KoraPhoto.generateImage(text,{seed:seedI,ratio:'16:9'});
+   const gen=await window.KoraWorkforce?.execute(text,'image',async()=>KoraPhoto.cleanDataUrl(text,{seed:seedI,style:styleMatch?styleMatch[0]:undefined,ratio:'16:9'}))
+     ||await KoraPhoto.cleanDataUrl(text,{seed:seedI,ratio:'16:9'});
    full='هذه صورتك الواقعية جاهزة. يمكنك تنزيلها PNG أو مشاركتها أو تغيير أسلوبها من الأزرار تحتها.';
    media={type:'image',prompt:text,seed:seedI,url:gen.url,width:gen.width,height:gen.height,credit:gen.credit};
   }else if(isVideo){
@@ -358,7 +359,7 @@ async function sendPrompt(){
     const scenes=await window.KoraWorkforce?.execute(text,'motion',async()=>loadChatScenes(text,seedV))
       ||await loadChatScenes(text,seedV);
     full='هذا فيديوك السينمائي جاهز: 3 مشاهد واقعية متحركة بسلاسة. اضغط تشغيل أو نزّله مباشرة WebM.';
-    media={type:'video',prompt:text,seed:seedV,poster:scenes.urls[0],title:'Kora Cinema',credit:'توليد AI واقعي'};
+    const posterCanvas=document.createElement('canvas');posterCanvas.width=1344;posterCanvas.height=768;KoraPhoto.drawClean(posterCanvas.getContext('2d'),scenes.imgs[0],1344,768);media={type:'video',prompt:text,seed:seedV,poster:posterCanvas.toDataURL('image/png'),title:'Kora Cinema',credit:'توليد AI واقعي'};
    }
   }else{
    const res=await window.KoraWorkforce?.execute(text,KoraAPI.isSearch(text)?'research':undefined,
@@ -477,7 +478,7 @@ function bindStudio(st){
   if(st.id==='image'&&window.__koraStudioImage){
    const img=await KoraPhoto.loadImage(window.__koraStudioImage.url);
    const canvas=document.createElement('canvas');canvas.width=img.naturalWidth;canvas.height=img.naturalHeight;
-   canvas.getContext('2d').drawImage(img,0,0);
+   canvas.getContext('2d').drawImage(img,0,0); /* الصورة المخزنة نظيفة أصلًا بلا شريط سفلي */
    canvas.toBlob(blob=>blob&&saveBlob(blob,'kora-image.png'),'image/png');return;
   }
   const canvas=$('#studioOutput canvas');
@@ -491,8 +492,8 @@ async function drawImage(out,prompt,style,size){
  out.innerHTML=`<div class="generation-stage">${koraLogo('generating')}<span>جاري رسم الصورة…</span></div>`;
  const seed=uniqueSeed();
  try{
-  const gen=await window.KoraWorkforce?.execute(prompt,'image',async()=>KoraPhoto.generateImage(prompt,{seed,style,ratio}))
-    ||await KoraPhoto.generateImage(prompt,{seed,style,ratio});
+  const gen=await window.KoraWorkforce?.execute(prompt,'image',async()=>KoraPhoto.cleanDataUrl(prompt,{seed,style,ratio}))
+    ||await KoraPhoto.cleanDataUrl(prompt,{seed,style,ratio});
   out.innerHTML=`<img id="artImg" src="${gen.url}" alt="صورة مولدة واقعية" style="width:100%;border-radius:16px"><p class="muted" id="artCredit">${gen.width}×${gen.height} · ${esc(style)} · Kora Vision — توليد AI واقعي</p>`;
   window.__koraStudioImage=gen;
  }catch(e){out.innerHTML='<div class="empty"><div><p>تعذر توليد الصورة الآن، تحقق من الاتصال وحاول مجددًا.</p></div></div>'}
