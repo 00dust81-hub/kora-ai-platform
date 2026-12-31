@@ -13,6 +13,8 @@ const OWNER_EMAIL='00dust81@gmail.com';
 const currentSession=()=>{try{return JSON.parse(localStorage.getItem('kora_session')||'null')}catch{return null}};
 const isOwner=()=>String(currentSession()?.email||'').toLowerCase()===OWNER_EMAIL;
 function cleanAssistantText(text){let t=String(text||'');
+ const oldTemplate=t.match(/^فهمت [^:\n]+:\s*«([^»]*)»[\s\S]*?\n4\.[^\n]*$/);
+ if(oldTemplate&&window.KoraAPI?.localText)t=t.replace(oldTemplate[0],window.KoraAPI.localText(oldTemplate[1]));
  t=t.replace(/^أنا موظف الدعم والصيانة في Kora\.[^\n]*\n\n/,'');
  t=t.replace(/^أنا موظف الدعم والصيانة\.[^\n]*$/,'حدث خلل مؤقت، لكن طلبك محفوظ. أعد إرساله وسأكمل معك مباشرة.');
  t=t.replace(/^أوقف موظف الأمن السيبراني تنفيذ هذا الطلب[^\n]*$/,'لا أستطيع تنفيذ هذا الطلب بصيغته الحالية. إذا كان هدفك تعليميًا، صِغه بشكل آمن وسأساعدك.');
