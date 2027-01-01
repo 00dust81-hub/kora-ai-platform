@@ -341,9 +341,9 @@ async function sendPrompt(){
   const isImage=needed==='image-generation';
   const isVideo=needed==='video-generation'||needed==='video-editing';
   const gateSkill=(needed&&!state.installed.has(needed))?needed:null;
-  await wait(700+Math.random()*400);
+  if(!(window.KoraAPI&&KoraAPI.isInstant&&KoraAPI.isInstant(text)))await wait(700+Math.random()*400);
   $('#thinkingLine')?.remove();
-  if(KoraAPI.isSearch(text)){
+  if((KoraAPI.willSearch?KoraAPI.willSearch(text):KoraAPI.isSearch(text))){
    const stages=['جاري البحث في الويب...','جاري استخراج المعلومات...','جاري صياغة النتيجة...'];
    for(const stage of stages){if(state.stopStreaming)break;const el=$('#searchStages');if(el)el.innerHTML=`<div class="search-stage">${icon('search')} ${stage}</div>`;await wait(520)}
   }

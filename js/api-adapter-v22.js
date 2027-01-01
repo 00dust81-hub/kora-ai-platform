@@ -116,6 +116,7 @@
     return true;
   }
   function validAiText(t,prompt){
+    t=String(t||'').replace(/[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]+/g,'').replace(/ {2,}/g,' ');
     t=dedupeReplyText(hideProviders(t));
     if(t.length<2) return null;
     if(/free limit reached|rate limit|too many requests|get unlimited|switch to a .* api key/i.test(t)) return null;
@@ -477,6 +478,17 @@
       return reply(`التفكيك: المسافة = ${kFmt(d)} كم، والسرعة = ${kFmt(v)} كم/ساعة. المطلوب: الزمن.\n\nالحل خطوة بخطوة:\n1. الزمن = المسافة ÷ السرعة = ${kFmt(d)} ÷ ${kFmt(v)} = ${kFmt(t)} ساعة.\n\nالتحقق بالتعويض العكسي: السرعة × الزمن = ${kFmt(v)} × ${kFmt(t)} = ${kFmt(v*t)} كم = المسافة ✓.\n\n**النتيجة: الزمن ${kFmt(t)} ساعة.**`);
     }
     return null;
+  }
+  function howTo(raw){return /^كيف\s+(اتعلم|اتعلّم|اعمل|اصنع|ابدا|أبدا|اطبخ|ارسم|ابني|اكتب|اصمم|اطور|أطوّر)/.test(norm(raw))}
+  function goldTrigger(raw){const p=norm(raw);return (/سعر الذهب|اسعار الذهب|سعر الفضه|اسعار الفضه/.test(p)&&/اليوم|الان|حاليا|عالميا|اونصه|للاونصه|دولار|سعر/.test(p))}
+  function wikiTrigger(raw){const p=norm(raw);if(/عاصمه|اكتب|قصه|قصيده|شعر|برمج|صمم|ترجم/.test(p))return false;return /ابحث|بحث عن|دور على|ما هو|ما هي|من هو|من هي|عرف|معلومات عن|حدثني عن|اخبرني عن/.test(p)}
+  function isInstant(raw){const t=understandText(raw);return !!(instantLocal(t)||smallTalk(t))}
+  function willSearch(raw){
+    const t=understandText(raw);
+    if(instantLocal(t)||smallTalk(t))return false;
+    if(howTo(t))return false;
+    if(goldTrigger(t)||wikiTrigger(t))return true;
+    return isSearch(t);
   }
   async function goldLiveAnswer(raw){
     const p=norm(raw);
@@ -1148,7 +1160,7 @@
       if(localC)return localC;
     }
     /* بيانات حية دقيقة أولًا: بحث/ذهب/عملات/طقس/أخبار وحساب وتاريخ */
-    if(isSearch(text)){
+    if(isSearch(text)&&!howTo(text)){
       const found=await searchAnswer(text).catch(()=>null);
       if(found)return found;
     }
@@ -1189,5 +1201,5 @@
     await wait(450);
     return {ok:true,simulated:true,message:'الواجهة جاهزة؛ الربط الحي يحتاج خادم مفاتيح آمنًا.'};
   }
-  window.KoraAPI={chat,generate,testProvider,providerOrder,settings,isSearch,localText,understandText};
+  window.KoraAPI={chat,generate,testProvider,providerOrder,settings,isSearch,isInstant,willSearch,localText,understandText};
 })();
