@@ -501,20 +501,17 @@
     if(/عاصمه/.test(p))return null;
     let q=clean(raw).replace(/[؟?]/g,'').replace(/^(ابحث( لي)? عن|بحث عن|دور على|ما هو|ما هي|من هو|من هي|عرف لي|عرف|معلومات عن|حدثني عن|اخبرني عن|أخبرني عن)\s*/,'').trim();
     if(q.length<2||q.length>80)return null;
-    const langs=['ar','en'];
-    for(const lang of langs){
+    for(const lang of ['ar','en']){
       try{
-        const os=await fetchJson(`https://${lang}.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(q)}&limit=1&namespace=0&format=json&origin=*`,8000);
-        const title=os&&os[1]&&os[1][0];
-        if(!title)continue;
-        const ex=await fetchJson(`https://${lang}.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&titles=${encodeURIComponent(title)}&format=json&origin=*`,8000);
+        const ex=await fetchJson(`https://${lang}.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(q)}&gsrlimit=1&prop=extracts&explaintext=1&exsectionformat=plain&format=json&origin=*`,9000);
         const pages=ex&&ex.query&&ex.query.pages;
-        const page=pages&&Object.values(pages)[0];
+        if(!pages)continue;
+        const page=Object.values(pages).sort((a,b)=>(a.index||99)-(b.index||99))[0];
         const extract=page&&page.extract?String(page.extract).trim():'';
-        if(extract.length<40)continue;
+        if(!page||extract.length<40)continue;
         let body=extract.slice(0,700);
         if(extract.length>700){const cut=body.lastIndexOf('. ');if(cut>300)body=body.slice(0,cut+1)}
-        const url=`https://${lang}.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g,'_'))}`;
+        const url=`https://${lang}.wikipedia.org/wiki/${encodeURIComponent(String(page.title).replace(/ /g,'_'))}`;
         return reply(`${body}\n\nالمصدر: ويكيبيديا (${lang==='ar'?'العربية':'الإنجليزية'}) — ${url}`);
       }catch(e){/* جرّب اللغة التالية */}
     }
