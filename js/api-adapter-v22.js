@@ -115,9 +115,16 @@
     }
     return true;
   }
+  function stripContradictoryTail(t){
+    const phrase=/لا أعرف إجابة مؤكدة لهذا\.?\s*$/;
+    if(!phrase.test(t))return t;
+    const head=t.replace(phrase,'').trim();
+    if(head.length>=200&&/(خطوة|التفكيك|النتيجة|✓|\d)/.test(head))return head;
+    return t;
+  }
   function validAiText(t,prompt){
     t=String(t||'').replace(/[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]+/g,'').replace(/ {2,}/g,' ');
-    t=dedupeReplyText(hideProviders(t));
+    t=stripContradictoryTail(dedupeReplyText(hideProviders(t)));
     if(t.length<2) return null;
     if(/free limit reached|rate limit|too many requests|get unlimited|switch to a .* api key/i.test(t)) return null;
     if(prompt&&!languageOk(t,prompt)) return null;
