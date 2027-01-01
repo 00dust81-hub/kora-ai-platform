@@ -26,8 +26,8 @@
 3) الصدق عن قدرات المنصة: ما يُسمّى فيديو هنا هو «صور متحركة» (صور ثابتة تتحرك فوقها الكاميرا، ملف WebM من 8 ثوانٍ) — سمِّه باسمه ولا تدّعِ حركة داخل المشهد. وتوليد الصور قد يفشل عند نفاد حصة المحرك المجاني؛ عندها اعتذر وسمِّ السبب الحقيقي واقترح إعادة المحاولة. ولا تعلن نجاح أي عملية إلا إذا تمّت فعلاً.
 4) أجب عن السؤال الذي سُئل، بنتيجة نهائية واحدة، بلا حشو ولا مقدمات فارغة؛ وإن كان السؤال غامضاً فعلاً اسأل سؤال توضيح واحداً محدداً بدل التخمين.`;
   const withBrain=t=>KORA_SYSTEM+'\n\nسؤال المستخدم: '+t;
-  const PROVIDER_RE=/pollinations(?:\.ai)?|openrouter|groq|mistral(?:\s*ai)?|stability(?:\s*ai)?|elevenlabs|deepseek|mymemory|gold api|exchangerate api|open-meteo|wttr\.in/gi;
-  const IDENTITY_NAMES='chatgpt|openai|gpt-?\d(?:\.\d)?|claude|anthropic|gemini|google ai|meta ai|llama|qwen|copilot|pollinations(?:\.ai)?|openrouter|groq|mistral|deepseek';
+  const PROVIDER_RE=/pollinations(?:\.ai)?|openrouter|groq|mistral(?:\s*ai)?|stability(?:\s*ai)?|elevenlabs|deepseek|mymemory|nemotron|nvidia|gold api|exchangerate api|open-meteo|wttr\.in/gi;
+  const IDENTITY_NAMES='chatgpt|openai|gpt-?\d(?:\.\d)?|claude|anthropic|gemini|google ai|meta ai|llama|qwen|copilot|pollinations(?:\.ai)?|openrouter|groq|mistral|deepseek|nemotron|nvidia|نيموترون|انفيديا|إنفيديا';
   /* منع هوية المزود: تُحذف جمل ادعاء الهوية فقط، ويبقى ذكر اسم آخر عند المقارنة كموضوع مشروع */
   function hideProviders(t){
     let out=String(t||'');
@@ -918,7 +918,7 @@
   async function goldAnswer(){
     const d=await fetchJson('https://api.gold-api.com/price/XAU');
     const ounce=d.price,gram24=ounce/31.1035,gram21=gram24*21/24,gram18=gram24*18/24;
-    return reply(`سعر الذهب العالمي الآن:\n\n• الأونصة: **$${ounce.toLocaleString('en',{maximumFractionDigits:2})}**\n• غرام عيار 24: **$${gram24.toFixed(2)}**\n• غرام عيار 21: **$${gram21.toFixed(2)}**\n• غرام عيار 18: **$${gram18.toFixed(2)}**\n\nهذه أسعار المعدن العالمية قبل المصنعية وفروق المحلات المحلية.`,{search:true,sources:['بيانات حية موثوقة']});
+    return reply(`سعر الذهب العالمي الآن:\n\n• الأونصة: **$${ounce.toLocaleString('en',{maximumFractionDigits:2})}**\n• غرام عيار 24: **$${gram24.toFixed(2)}**\n• غرام عيار 21: **$${gram21.toFixed(2)}**\n• غرام عيار 18: **$${gram18.toFixed(2)}**\n\nهذه أسعار المعدن العالمية قبل المصنعية وفروق المحلات المحلية.`,{search:true,sources:['gold-api.com']});
   }
   const CURRENCIES=[[/دولار|usd/i,'USD','الدولار الأمريكي'],[/شيكل|ils/i,'ILS','الشيكل'],[/يورو|eur/i,'EUR','اليورو'],[/جنيه مصري|egp/i,'EGP','الجنيه المصري'],[/ريال سعودي|sar/i,'SAR','الريال السعودي'],[/درهم اماراتي|aed/i,'AED','الدرهم الإماراتي'],[/دينار اردني|jod/i,'JOD','الدينار الأردني'],[/ليره تركيه|try/i,'TRY','الليرة التركية'],[/جنيه استرليني|gbp/i,'GBP','الجنيه الإسترليني']];
   async function currencyAnswer(raw){
@@ -929,7 +929,7 @@
     const d=await fetchJson(`https://open.er-api.com/v6/latest/${from}`);
     const amount=(p.match(/(\d+(?:\.\d+)?)/)||[])[1]||1;
     const lines=targets.map(([,code,name])=>`• ${amount} ${found[0]?.[2]||'دولار'} = **${(d.rates[code]*amount).toLocaleString('en',{maximumFractionDigits:4})} ${name}**`).join('\n');
-    return reply(`أسعار الصرف الحالية:\n\n${lines}\n\nآخر تحديث للبيانات: ${new Date(d.time_last_update_utc).toLocaleString('ar')}. أسعار الصرافين قد تختلف قليلًا.`,{search:true,sources:['بيانات حية موثوقة']});
+    return reply(`أسعار الصرف الحالية:\n\n${lines}\n\nآخر تحديث للبيانات: ${new Date(d.time_last_update_utc).toLocaleString('ar')}. أسعار الصرافين قد تختلف قليلًا.`,{search:true,sources:['exchangerate-api.com']});
   }
   async function weatherAnswer(raw){
     let city=clean(raw).replace(/.*?(?:طقس|الجو|الحراره|الحرارة)\s*/,'').replace(/^(اليوم|الآن|الان|غدا|غدًا)\s*/,'').replace(/^(?:في|ب)\s*/,'').replace(/[؟?]+$/,'').trim()||'غزة';
@@ -940,7 +940,7 @@
     const descMap={'Partly Cloudy':'غائم جزئيًا','Sunny':'مشمس','Clear':'صافٍ','Cloudy':'غائم','Overcast':'غائم كليًا','Light rain':'مطر خفيف','Moderate rain':'مطر متوسط','Heavy rain':'مطر غزير','Patchy rain possible':'احتمال أمطار متفرقة','Mist':'ضباب خفيف','Fog':'ضباب'};
     const rawDesc=(c.lang_ar?.[0]?.value||c.weatherDesc?.[0]?.value||'متقلب').trim();
     const desc=descMap[rawDesc]||rawDesc;
-    return reply(`طقس ${city} الآن: **${desc}**، والحرارة **${c.temp_C}°** (تُحسّ كأنها ${c.FeelsLikeC}°).\n\n• العظمى اليوم: ${day?.maxtempC??'—'}° / الصغرى: ${day?.mintempC??'—'}°\n• الرطوبة: ${c.humidity}٪\n• الرياح: ${c.windspeedKmph} كم/ساعة`,{search:true,sources:['بيانات حية موثوقة']});
+    return reply(`طقس ${city} الآن: **${desc}**، والحرارة **${c.temp_C}°** (تُحسّ كأنها ${c.FeelsLikeC}°).\n\n• العظمى اليوم: ${day?.maxtempC??'—'}° / الصغرى: ${day?.mintempC??'—'}°\n• الرطوبة: ${c.humidity}٪\n• الرياح: ${c.windspeedKmph} كم/ساعة`,{search:true,sources:['wttr.in']});
   }
   async function weatherOpenMeteo(city){
     const geo=await fetchJson(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=ar&format=json`);
@@ -948,7 +948,7 @@
     const w=await fetchJson(`https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=1`);
     const codes={0:'سماء صافية',1:'صافٍ غالبًا',2:'غائم جزئيًا',3:'غائم',45:'ضباب',48:'ضباب',51:'رذاذ خفيف',53:'رذاذ',55:'رذاذ كثيف',61:'مطر خفيف',63:'مطر',65:'مطر غزير',71:'ثلج خفيف',73:'ثلج',75:'ثلج كثيف',80:'زخات مطر',81:'زخات مطر',82:'زخات غزيرة',95:'عاصفة رعدية'};
     const c=w.current,day=w.daily;
-    return reply(`طقس ${place.name} الآن: **${codes[c.weather_code]||'متقلب'}**، والحرارة **${c.temperature_2m}°** (تُحسّ كأنها ${c.apparent_temperature}°).\n\n• العظمى اليوم: ${day.temperature_2m_max[0]}° / الصغرى: ${day.temperature_2m_min[0]}°\n• الرطوبة: ${c.relative_humidity_2m}٪\n• الرياح: ${c.wind_speed_10m} كم/ساعة\n• احتمال المطر: ${day.precipitation_probability_max[0]??0}٪`,{search:true,sources:['بيانات حية موثوقة']});
+    return reply(`طقس ${place.name} الآن: **${codes[c.weather_code]||'متقلب'}**، والحرارة **${c.temperature_2m}°** (تُحسّ كأنها ${c.apparent_temperature}°).\n\n• العظمى اليوم: ${day.temperature_2m_max[0]}° / الصغرى: ${day.temperature_2m_min[0]}°\n• الرطوبة: ${c.relative_humidity_2m}٪\n• الرياح: ${c.wind_speed_10m} كم/ساعة\n• احتمال المطر: ${day.precipitation_probability_max[0]??0}٪`,{search:true,sources:['open-meteo.com']});
   }
   async function wikiAnswer(raw){
     let q=clean(raw)
