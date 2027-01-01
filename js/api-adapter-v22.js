@@ -1130,13 +1130,13 @@
   function instantLocal(text){
     const t=clean(text);
     if(!t||t.length>60||isCompound(t))return null;
-    if(/اكتب|اشرح|ابحث|قارن|ترجم|لخص|صمم|برمج|اعمل لي|سعر|طقس|اخبار/.test(norm(t)))return null;
+    if(/اكتب|اشرح|ابحث|قارن|ترجم|لخص|صمم|برمج|اعمل لي|سعر|طقس/.test(norm(t)))return null;
     return smallTalk(t);
   }
   async function chat(prompt,context={}){
     const text=understandText(prompt);
     /* مرحبا وأخواتها: محلي فوري من Kora، لا خادم ولا مزود ولا انتظار */
-    const instant=instantLocal(text);
+    const instant=instantLocal(text)||(text.length<=80?smallTalk(text):null);
     if(instant)return instant;
     const exactFirst=mathAnswer(text)||dateAnswer(text)||animalAnswer(text)||weekdayAnswer(text)||percentChangeAnswer(text)||equationAnswer(text)||conversionAnswer(text)||geometryAnswer(text)||averageAnswer(text)||speedAnswer(text);
     if(exactFirst)return exactFirst;
