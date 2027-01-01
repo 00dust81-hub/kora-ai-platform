@@ -348,6 +348,179 @@
     return null;
   }
 
+  /* ---------- طبقة الذكاء الموسّعة: حلول مؤكدة جديدة + بحث حي حقيقي ---------- */
+  const kFmt=n=>{const r=Math.round(n*100)/100;return Number.isInteger(r)?String(r):String(r)};
+  const kNums=s=>[...clean(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).matchAll(/\d+(?:\.\d+)?/g)].map(m=>+m[0]);
+  function percentChangeAnswer(raw){
+    const p=norm(raw);
+    if(!/خصم|تخفيض|زياده|زاد|ارتفع|انخفض|نقص|هبط|بعد الخصم|بعد الزياده/.test(p))return null;
+    const pm=p.match(/(\d+(?:\.\d+)?)\s*(?:%|٪|بالمئه|بالمائة|بالميه)/)||p.match(/بنسبه\s*(\d+(?:\.\d+)?)/);
+    if(!pm)return null;
+    const pct=+pm[1];if(pct<0||pct>=1000)return null;
+    const others=kNums(raw).filter(n=>n!==pct);
+    if(!others.length)return null;
+    const base=others[0];
+    const down=/خصم|تخفيض|انخفض|نقص|هبط/.test(p);
+    const amt=base*pct/100, fin=down?base-amt:base+amt;
+    return reply(`التفكيك: المبلغ الأصلي = ${kFmt(base)}، والنسبة = ${kFmt(pct)}٪ (${down?'خصم/نقصان':'زيادة'}).\n\nالحل خطوة بخطوة:\n1. قيمة النسبة: ${kFmt(base)} × ${kFmt(pct)} ÷ 100 = ${kFmt(amt)}.\n2. المبلغ النهائي: ${kFmt(base)} ${down?'−':'+'} ${kFmt(amt)} = ${kFmt(fin)}.\n\nالتحقق بالتعويض العكسي: الفرق ${kFmt(Math.abs(fin-base))} ÷ الأصلي ${kFmt(base)} = ${kFmt(Math.abs(fin-base)/base*100)}٪ ✓.\n\n**النتيجة: ${kFmt(fin)}.**`);
+  }
+  function equationAnswer(raw){
+    const s=clean(raw).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+    if(!/[سx]/.test(s)||!/=/.test(s))return null;
+    let m=s.match(/(-?\d+(?:\.\d+)?)?\s*[سx]\s*([+-])\s*(\d+(?:\.\d+)?)\s*=\s*(-?\d+(?:\.\d+)?)/);
+    if(m){
+      const a=m[1]?+m[1]:1,b=(m[2]==='-'?-1:1)*+m[3],c=+m[4];
+      if(!a)return null;
+      const x=(c-b)/a;
+      return reply(`التفكيك: معادلة من الدرجة الأولى بمجهول واحد (س). المعطيات: معامل س = ${a}، والحد الثابت = ${b}، والطرف الأيمن = ${c}.\n\nالحل خطوة بخطوة:\n1. ننقل الحد الثابت للطرف الآخر بعكس إشارته: ${a}س = ${c} − (${b}) = ${kFmt(c-b)}.\n2. نقسم على معامل س: س = ${kFmt(c-b)} ÷ ${a} = ${kFmt(x)}.\n\nالتحقق بالتعويض العكسي: ${a} × ${kFmt(x)} + (${b}) = ${kFmt(a*x+b)} = ${c} ✓.\n\n**النتيجة: س = ${kFmt(x)}.**`);
+    }
+    m=s.match(/(-?\d+(?:\.\d+)?)?\s*[سx]\s*=\s*(-?\d+(?:\.\d+)?)/);
+    if(m){
+      const a=m[1]?+m[1]:1,c=+m[2];
+      if(!a)return null;
+      const x=c/a;
+      return reply(`التفكيك: معادلة بسيطة: ${a}س = ${c}.\n\nالحل خطوة بخطوة:\n1. نقسم الطرفين على ${a}: س = ${c} ÷ ${a} = ${kFmt(x)}.\n\nالتحقق بالتعويض العكسي: ${a} × ${kFmt(x)} = ${kFmt(a*x)} = ${c} ✓.\n\n**النتيجة: س = ${kFmt(x)}.**`);
+    }
+    return null;
+  }
+  function conversionAnswer(raw){
+    const p=norm(raw);
+    const UNITS=[
+      ['اميال',1609.34,'L','متر'],['امتار',1,'L','متر'],['كيلومترات',1000,'L','متر'],['سنتيمترات',0.01,'L','متر'],['اقدام',0.3048,'L','متر'],['اطنان',1000,'M','كيلوغرام'],['لترات',1,'V','لتر'],['ساعات',3600,'T','ثانية'],['دقائق',60,'T','ثانية'],['ثواني',1,'T','ثانية'],['ايام',86400,'T','ثانية'],['اسابيع',604800,'T','ثانية'],
+      ['ميل',1609.34,'L','متر'],['كيلومتر',1000,'L','متر'],['كم',1000,'L','متر'],['متر',1,'L','متر'],['سنتيمتر',0.01,'L','متر'],['سم',0.01,'L','متر'],['انش',0.0254,'L','متر'],['بوصه',0.0254,'L','متر'],['قدم',0.3048,'L','متر'],['يارده',0.9144,'L','متر'],
+      ['طن',1000,'M','كيلوغرام'],['كيلوغرام',1,'M','كيلوغرام'],['كجم',1,'M','كيلوغرام'],['كيلو',1,'M','كيلوغرام'],['رطل',0.453592,'M','كيلوغرام'],['باوند',0.453592,'M','كيلوغرام'],['غرام',0.001,'M','كيلوغرام'],['جرام',0.001,'M','كيلوغرام'],
+      ['لتر',1,'V','لتر'],['مليلتر',0.001,'V','لتر'],['مل',0.001,'V','لتر'],['غالون',3.78541,'V','لتر'],
+      ['اسبوع',604800,'T','ثانية'],['يوم',86400,'T','ثانية'],['ساعه',3600,'T','ثانية'],['دقيقه',60,'T','ثانية'],['ثانيه',1,'T','ثانية']
+    ];
+    const DISP={'اميال':'ميل','امتار':'متر','كيلومترات':'كيلومتر','سنتيمترات':'سنتيمتر','اقدام':'قدم','اطنان':'طن','لترات':'لتر','ساعات':'ساعة','دقائق':'دقيقة','ثواني':'ثانية','ايام':'يوم','اسابيع':'أسبوع','ميل':'ميل','كيلومتر':'كيلومتر','كم':'كيلومتر','متر':'متر','سنتيمتر':'سنتيمتر','سم':'سنتيمتر','انش':'إنش','بوصه':'بوصة','قدم':'قدم','يارده':'ياردة','طن':'طن','كيلوغرام':'كيلوغرام','كجم':'كيلوغرام','كيلو':'كيلوغرام','رطل':'رطل','باوند':'باوند','غرام':'غرام','جرام':'غرام','لتر':'لتر','مليلتر':'مليلتر','مل':'مليلتر','غالون':'غالون','اسبوع':'أسبوع','يوم':'يوم','ساعه':'ساعة','دقيقه':'دقيقة','ثانيه':'ثانية'};
+    const tm=p.match(/(-?\d+(?:\.\d+)?)\s*(?:درجه\s*)?(مئويه|ميويه|سيليسيوس|فهرنهايت)/);
+    if(tm&&/فهرنهايت|مئويه|ميويه|سيليسيوس/.test(p)){
+      const v=+tm[1],fromC=/مئويه|ميويه|سيليسيوس/.test(tm[2]);
+      const other=/فهرنهايت/.test(p.replace(tm[0],''));
+      if(fromC&&other){const f=v*9/5+32;return reply(`التفكيك: تحويل حرارة من مئوي إلى فهرنهايت. القانون: ف = س × 9 ÷ 5 + 32.\n\nالحل خطوة بخطوة:\n1. ${kFmt(v)} × 9 ÷ 5 = ${kFmt(v*9/5)}.\n2. + 32 = ${kFmt(f)}.\n\nالتحقق بالتعويض العكسي: (${kFmt(f)} − 32) × 5 ÷ 9 = ${kFmt((f-32)*5/9)} ✓.\n\n**النتيجة: ${kFmt(v)} درجة مئوية = ${kFmt(f)} فهرنهايت.**`)}
+      if(!fromC&&/مئويه|ميويه|سيليسيوس/.test(p.replace(tm[0],''))){const c=(v-32)*5/9;return reply(`التفكيك: تحويل حرارة من فهرنهايت إلى مئوي. القانون: س = (ف − 32) × 5 ÷ 9.\n\nالحل خطوة بخطوة:\n1. ${kFmt(v)} − 32 = ${kFmt(v-32)}.\n2. × 5 ÷ 9 = ${kFmt(c)}.\n\nالتحقق بالتعويض العكسي: ${kFmt(c)} × 9 ÷ 5 + 32 = ${kFmt(c*9/5+32)} ✓.\n\n**النتيجة: ${kFmt(v)} فهرنهايت = ${kFmt(c)} درجة مئوية.**`)}
+    }
+    const sorted=[...UNITS].sort((a,b)=>b[0].length-a[0].length);
+    const pairs=[];
+    const re=new RegExp('(\\d+(?:\\.\\d+)?)\\s*('+sorted.map(u=>u[0]).join('|')+')','g');
+    let mm;const s2=clean(raw).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+    const p2=norm(s2);
+    while((mm=re.exec(p2))!==null){const u=UNITS.find(x=>x[0]===mm[2]);if(u)pairs.push({v:+mm[1],u})}
+    if(!pairs.length)return null;
+    const src=pairs[0];
+    let dst=null;
+    for(const u of sorted){if(u[2]===src.u[2]&&u[0]!==src.u[0]){const idx=p2.indexOf(u[0]);if(idx>=0&&!pairs.some(pr=>pr.u[0]===u[0])){dst=u;break}}}
+    if(pairs.length>1&&pairs[1].u[2]===src.u[2])dst=pairs[1].u;
+    if(!dst)return null;
+    const baseVal=src.v*src.u[1],res=baseVal/dst[1];
+    return reply(`التفكيك: تحويل وحدات (${src.u[3]}). المعطى: ${kFmt(src.v)} ${DISP[src.u[0]]}، والمطلوب: بـ${DISP[dst[0]]}.\n\nالحل خطوة بخطوة:\n1. نحوّل إلى الوحدة الأساسية: ${kFmt(src.v)} × ${src.u[1]} = ${kFmt(baseVal)} ${src.u[3]}.\n2. نحوّل إلى المطلوب: ${kFmt(baseVal)} ÷ ${dst[1]} = ${kFmt(res)}.\n\nالتحقق بالتعويض العكسي: ${kFmt(res)} × ${dst[1]} = ${kFmt(res*dst[1])} ${src.u[3]} = ${kFmt(src.v)} ${DISP[src.u[0]]} ✓.\n\n**النتيجة: ${kFmt(src.v)} ${DISP[src.u[0]]} = ${kFmt(res)} ${DISP[dst[0]]}.**`);
+  }
+  function geometryAnswer(raw){
+    const p=norm(raw);
+    const wantArea=/مساحه/.test(p),wantPer=/محيط/.test(p);
+    if(!wantArea&&!wantPer)return null;
+    const ns=kNums(raw);
+    const PI=3.1416;
+    if(/مربع/.test(p)&&ns.length>=1){
+      const a=ns[0],out=[];
+      if(wantArea)out.push(`المساحة = الضلع × الضلع = ${kFmt(a)} × ${kFmt(a)} = ${kFmt(a*a)}`);
+      if(wantPer)out.push(`المحيط = 4 × الضلع = 4 × ${kFmt(a)} = ${kFmt(4*a)}`);
+      return reply(`التفكيك: مربع طول ضلعه ${kFmt(a)}.\n\nالحل خطوة بخطوة:\n${out.map((x,i)=>`${i+1}. ${x}.`).join('\n')}\n\nالتحقق بالتعويض العكسي: الجذر التربيعي للمساحة ${kFmt(a*a)} هو ${kFmt(a)} = الضلع ✓${wantPer?`، والمحيط ÷ 4 = ${kFmt(4*a/4)} = الضلع ✓`:''}.\n\n**النتيجة: ${[wantArea?`المساحة ${kFmt(a*a)}`:null,wantPer?`المحيط ${kFmt(4*a)}`:null].filter(Boolean).join('، و')}.**`);
+    }
+    if(/مستطيل/.test(p)&&ns.length>=2){
+      const a=ns[0],b=ns[1],out=[];
+      if(wantArea)out.push(`المساحة = الطول × العرض = ${kFmt(a)} × ${kFmt(b)} = ${kFmt(a*b)}`);
+      if(wantPer)out.push(`المحيط = 2 × (الطول + العرض) = 2 × ${kFmt(a+b)} = ${kFmt(2*(a+b))}`);
+      return reply(`التفكيك: مستطيل طوله ${kFmt(a)} وعرضه ${kFmt(b)}.\n\nالحل خطوة بخطوة:\n${out.map((x,i)=>`${i+1}. ${x}.`).join('\n')}\n\nالتحقق بالتعويض العكسي: المساحة ÷ الطول = ${kFmt(a*b/a)} = العرض ✓.\n\n**النتيجة: ${[wantArea?`المساحة ${kFmt(a*b)}`:null,wantPer?`المحيط ${kFmt(2*(a+b))}`:null].filter(Boolean).join('، و')}.**`);
+    }
+    if(/دائره|دائرة|دايره/.test(p)&&ns.length>=1){
+      let r=ns[0],note='';
+      if(/نصف القطر|نصف قطر/.test(p)){/* r as given */}
+      else if(/قطر/.test(p)){r=ns[0]/2;note=` (القطر ${kFmt(ns[0])}، فنصف القطر = ${kFmt(r)})`}
+      const area=PI*r*r,circ=2*PI*r,out=[];
+      if(wantArea)out.push(`المساحة = π × نصف القطر² = 3.1416 × ${kFmt(r)}² = ${kFmt(area)}`);
+      if(wantPer)out.push(`المحيط = 2 × π × نصف القطر = 2 × 3.1416 × ${kFmt(r)} = ${kFmt(circ)}`);
+      return reply(`التفكيك: دائرة نصف قطرها ${kFmt(r)}${note}.\n\nالحل خطوة بخطوة:\n${out.map((x,i)=>`${i+1}. ${x}.`).join('\n')}\n\nالتحقق بالتعويض العكسي: المحيط ÷ (2π) = ${kFmt(circ/(2*PI))} = نصف القطر ✓.\n\n**النتيجة: ${[wantArea?`المساحة ${kFmt(area)}`:null,wantPer?`المحيط ${kFmt(circ)}`:null].filter(Boolean).join('، و')}.**`);
+    }
+    if(/مثلث/.test(p)&&ns.length>=2&&wantArea){
+      const a=ns[0],b=ns[1];
+      return reply(`التفكيك: مثلث قاعدته ${kFmt(a)} وارتفاعه ${kFmt(b)}.\n\nالحل خطوة بخطوة:\n1. المساحة = (القاعدة × الارتفاع) ÷ 2 = (${kFmt(a)} × ${kFmt(b)}) ÷ 2 = ${kFmt(a*b/2)}.\n\nالتحقق بالتعويض العكسي: المساحة × 2 ÷ القاعدة = ${kFmt(a*b/2*2/a)} = الارتفاع ✓.\n\n**النتيجة: المساحة ${kFmt(a*b/2)}.**`);
+    }
+    return null;
+  }
+  function averageAnswer(raw){
+    const p=norm(raw);
+    if(!/متوسط|معدل/.test(p))return null;
+    if(/اكتب|قصه|قصيده|شعر/.test(p))return null;
+    const ns=kNums(raw);
+    if(ns.length<2||ns.length>30)return null;
+    const sum=ns.reduce((a,b)=>a+b,0),avg=sum/ns.length;
+    return reply(`التفكيك: المطلوب متوسط ${ns.length} أعداد: ${ns.join('، ')}.\n\nالحل خطوة بخطوة:\n1. المجموع = ${ns.join(' + ')} = ${kFmt(sum)}.\n2. المتوسط = المجموع ÷ العدد = ${kFmt(sum)} ÷ ${ns.length} = ${kFmt(avg)}.\n\nالتحقق بالتعويض العكسي: المتوسط × العدد = ${kFmt(avg)} × ${ns.length} = ${kFmt(avg*ns.length)} = المجموع ✓.\n\n**النتيجة: المتوسط ${kFmt(avg)}.**`);
+  }
+  function speedAnswer(raw){
+    const p=norm(raw);
+    if(!/سرعه|مسافه|زمن|وقت/.test(p))return null;
+    const s=clean(raw).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+    let m=p.match(/(\d+(?:\.\d+)?)\s*(?:كم|كيلومتر)[^0-9]{0,30}?(\d+(?:\.\d+)?)\s*(?:ساعه|ساعات)/);
+    if(m&&/سرع/.test(p)){
+      const d=+m[1],t=+m[2];if(!t)return null;const v=d/t;
+      return reply(`التفكيك: المسافة = ${kFmt(d)} كم، والزمن = ${kFmt(t)} ساعة. المطلوب: السرعة.\n\nالحل خطوة بخطوة:\n1. السرعة = المسافة ÷ الزمن = ${kFmt(d)} ÷ ${kFmt(t)} = ${kFmt(v)} كم/ساعة.\n\nالتحقق بالتعويض العكسي: السرعة × الزمن = ${kFmt(v)} × ${kFmt(t)} = ${kFmt(v*t)} كم = المسافة ✓.\n\n**النتيجة: السرعة ${kFmt(v)} كم/ساعة.**`);
+    }
+    m=p.match(/سرعته?\s*(\d+(?:\.\d+)?)[^0-9]{0,30}?(\d+(?:\.\d+)?)\s*(?:ساعه|ساعات)/);
+    if(m&&/مسافه/.test(p)){
+      const v=+m[1],t=+m[2],d=v*t;
+      return reply(`التفكيك: السرعة = ${kFmt(v)} كم/ساعة، والزمن = ${kFmt(t)} ساعة. المطلوب: المسافة.\n\nالحل خطوة بخطوة:\n1. المسافة = السرعة × الزمن = ${kFmt(v)} × ${kFmt(t)} = ${kFmt(d)} كم.\n\nالتحقق بالتعويض العكسي: المسافة ÷ الزمن = ${kFmt(d)} ÷ ${kFmt(t)} = ${kFmt(d/t)} = السرعة ✓.\n\n**النتيجة: المسافة ${kFmt(d)} كم.**`);
+    }
+    m=p.match(/(\d+(?:\.\d+)?)\s*(?:كم|كيلومتر)[^0-9]{0,30}?سرعه\s*(\d+(?:\.\d+)?)/);
+    if(m&&/زمن|وقت|كم ساعه/.test(p)){
+      const d=+m[1],v=+m[2];if(!v)return null;const t=d/v;
+      return reply(`التفكيك: المسافة = ${kFmt(d)} كم، والسرعة = ${kFmt(v)} كم/ساعة. المطلوب: الزمن.\n\nالحل خطوة بخطوة:\n1. الزمن = المسافة ÷ السرعة = ${kFmt(d)} ÷ ${kFmt(v)} = ${kFmt(t)} ساعة.\n\nالتحقق بالتعويض العكسي: السرعة × الزمن = ${kFmt(v)} × ${kFmt(t)} = ${kFmt(v*t)} كم = المسافة ✓.\n\n**النتيجة: الزمن ${kFmt(t)} ساعة.**`);
+    }
+    return null;
+  }
+  async function goldLiveAnswer(raw){
+    const p=norm(raw);
+    const isGold=/سعر الذهب|اسعار الذهب/.test(p),isSilver=/سعر الفضه|اسعار الفضه/.test(p);
+    if(!isGold&&!isSilver)return null;
+    if(!/اليوم|الان|حاليا|عالميا|اونصه|للاونصه|دولار|سعر/.test(p))return null;
+    const sym=isGold?'XAU':'XAG',name=isGold?'الذهب':'الفضة';
+    try{
+      const j=await fetchJson('https://api.gold-api.com/price/'+sym,9000);
+      if(!j||typeof j.price!=='number')return null;
+      const oz=j.price,g24=oz/31.1035,g21=g24*21/24,g18=g24*18/24;
+      const when=j.updatedAt?String(j.updatedAt).replace('T',' ').replace(/\..*$/,'').replace('Z',' UTC'):'';
+      return reply(`سعر ${name} العالمي الآن — من مصدر حي:\n\n• الأونصة: **$${kFmt(oz)}**\n• غرام عيار 24: $${kFmt(g24)}\n• غرام عيار 21: $${kFmt(g21)}\n• غرام عيار 18: $${kFmt(g18)}\n\nهذه أسعار المعدن العالمية قبل المصنعية وفروق المحلات المحلية.\n\nالمصدر: gold-api.com${when?` — آخر تحديث: ${when}`:''}`);
+    }catch(e){return null}
+  }
+  async function wikiSearchAnswer(raw){
+    const p=norm(raw);
+    const explicit=/ابحث|بحث عن|دور على|ابحث لي/.test(p);
+    const definitional=/ما هو|ما هي|من هو|من هي|عرف لي|عرف|معلومات عن|حدثني عن|اخبرني عن|أخبرني عن|ما عاصمه|عاصمه/.test(p);
+    if(!explicit&&!definitional)return null;
+    if(/اكتب|قصه|قصيده|شعر|برمج|صمم|ترجم/.test(p))return null;
+    if(/عاصمه/.test(p))return null;
+    let q=clean(raw).replace(/[؟?]/g,'').replace(/^(ابحث( لي)? عن|بحث عن|دور على|ما هو|ما هي|من هو|من هي|عرف لي|عرف|معلومات عن|حدثني عن|اخبرني عن|أخبرني عن)\s*/,'').trim();
+    if(q.length<2||q.length>80)return null;
+    const langs=['ar','en'];
+    for(const lang of langs){
+      try{
+        const os=await fetchJson(`https://${lang}.wikipedia.org/w/api.php?action=opensearch&search=${encodeURIComponent(q)}&limit=1&namespace=0&format=json&origin=*`,8000);
+        const title=os&&os[1]&&os[1][0];
+        if(!title)continue;
+        const ex=await fetchJson(`https://${lang}.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&titles=${encodeURIComponent(title)}&format=json&origin=*`,8000);
+        const pages=ex&&ex.query&&ex.query.pages;
+        const page=pages&&Object.values(pages)[0];
+        const extract=page&&page.extract?String(page.extract).trim():'';
+        if(extract.length<40)continue;
+        let body=extract.slice(0,700);
+        if(extract.length>700){const cut=body.lastIndexOf('. ');if(cut>300)body=body.slice(0,cut+1)}
+        const url=`https://${lang}.wikipedia.org/wiki/${encodeURIComponent(title.replace(/ /g,'_'))}`;
+        return reply(`${body}\n\nالمصدر: ويكيبيديا (${lang==='ar'?'العربية':'الإنجليزية'}) — ${url}`);
+      }catch(e){/* جرّب اللغة التالية */}
+    }
+    return null;
+  }
+
   /* ---------- knowledge ---------- */
   const KB=[
     [/الذكاء الاصطناعي|ذكاء اصطناعي/, 'الذكاء الاصطناعي هو قدرة الأنظمة الحاسوبية على أداء مهام تحتاج عادةً إلى ذكاء بشري، مثل فهم اللغة، والتعرّف على الصور، واتخاذ القرارات، وتوليد النصوص. يتعلّم النموذج من كميات كبيرة من البيانات فيكتشف الأنماط، ثم يستخدمها للتنبؤ أو الإنتاج. قوته في السرعة ومعالجة كمّ هائل من المعلومات، وحدوده أنه قد يخطئ بثقة، لذلك تبقى مراجعة الإنسان مهمة في القرارات الحساسة.'],
@@ -921,7 +1094,7 @@
   function localText(raw){
     const text=understandText(raw);
     if(!text)return 'اكتب لي سؤالك أو طلبك وسأبدأ فورًا.';
-    const sync=smallTalk(text)||englishAnswer(text)||compoundAnswer(text)||mathAnswer(text)||dateAnswer(text)||animalAnswer(text)||weekdayAnswer(text)||liveFactGuard(text)||knowledgeAnswer(text)||codeAnswer(text)||writingAnswer(text)||summaryAnswer(text)||rewriteAnswer(text);
+    const sync=smallTalk(text)||englishAnswer(text)||compoundAnswer(text)||mathAnswer(text)||dateAnswer(text)||animalAnswer(text)||weekdayAnswer(text)||percentChangeAnswer(text)||equationAnswer(text)||conversionAnswer(text)||geometryAnswer(text)||averageAnswer(text)||speedAnswer(text)||liveFactGuard(text)||knowledgeAnswer(text)||codeAnswer(text)||writingAnswer(text)||summaryAnswer(text)||rewriteAnswer(text);
     if(sync)return sync.text;
     if(/ترجم|translate/i.test(norm(text))){
       const parts=translationParts(text);
@@ -949,8 +1122,15 @@
     /* مرحبا وأخواتها: محلي فوري من Kora، لا خادم ولا مزود ولا انتظار */
     const instant=instantLocal(text);
     if(instant)return instant;
-    const exactFirst=mathAnswer(text)||dateAnswer(text)||animalAnswer(text)||weekdayAnswer(text)||liveFactGuard(text);
+    const exactFirst=mathAnswer(text)||dateAnswer(text)||animalAnswer(text)||weekdayAnswer(text)||percentChangeAnswer(text)||equationAnswer(text)||conversionAnswer(text)||geometryAnswer(text)||averageAnswer(text)||speedAnswer(text);
     if(exactFirst)return exactFirst;
+    /* بحث حي حقيقي قبل المحرك: أسعار معدن لحظية بمصدرها، وحقائق من ويكيبيديا بمصدرها */
+    const goldLive=await goldLiveAnswer(text).catch(()=>null);
+    if(goldLive)return goldLive;
+    const guard=liveFactGuard(text);
+    if(guard)return guard;
+    const wiki=await wikiSearchAnswer(text).catch(()=>null);
+    if(wiki)return wiki;
     /* الطبقة الأولى: الخادم الحي — يخضع لحارس الهوية واللغة */
     const live=await viaProxy('chat',{prompt:withBrain(text),context:{...context,originalPrompt:prompt}}).catch(()=>null);
     if(live&&live.text){const cleanLive=validAiText(String(live.text),text);if(cleanLive)return ensureCompoundParts(reply(cleanLive,{sources:live.sources||undefined}),text)}
