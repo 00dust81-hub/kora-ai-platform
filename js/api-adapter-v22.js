@@ -488,7 +488,7 @@
   }
   function howTo(raw){return /^كيف\s+(اتعلم|اتعلّم|اعمل|اصنع|ابدا|أبدا|اطبخ|ارسم|ابني|اكتب|اصمم|اطور|أطوّر)/.test(norm(raw))}
   function goldTrigger(raw){const p=norm(raw);return (/سعر الذهب|اسعار الذهب|سعر الفضه|اسعار الفضه/.test(p)&&/اليوم|الان|حاليا|عالميا|اونصه|للاونصه|دولار|سعر/.test(p))}
-  function wikiTrigger(raw){const p=norm(raw);if(/عاصمه|اكتب|قصه|قصيده|شعر|برمج|صمم|ترجم/.test(p))return false;return /ابحث|بحث عن|دور على|ما هو|ما هي|من هو|من هي|عرف|معلومات عن|حدثني عن|اخبرني عن/.test(p)}
+  function wikiTrigger(raw){const p=norm(raw);if(/عاصمه|اكتب|قصه|قصيده|شعر|برمج|صمم|ترجم|اخبار/.test(p))return false;return /ابحث|بحث عن|دور على|ما هو|ما هي|من هو|من هي|عرف|معلومات عن|حدثني عن|اخبرني عن/.test(p)}
   function isInstant(raw){const t=understandText(raw);return !!(instantLocal(t)||smallTalk(t))}
   function willSearch(raw){
     const t=understandText(raw);
@@ -496,6 +496,37 @@
     if(howTo(t))return false;
     if(goldTrigger(t)||wikiTrigger(t))return true;
     return isSearch(t);
+  }
+
+  function newsTrigger(t){return /اخبار|أخبار|مستجدات|عناوين اليوم/.test(t)}
+  function newsTopic(t){return norm(t).replace(/[؟?.,!،:؛]/g,' ').replace(/شوف|اعرض|هات|وريني|جيب لي|جيب|اخبار|مستجدات|عناوين|اخر|أحدث|احدث|اليوم|جديد|عن|حول|في|ما هي|ما هو/g,' ').replace(/\s+/g,' ').trim()}
+  const TECH_MAP=[[/ذكاء\s+ال?اصطناعي|ذكاء\s+ال?صناعي|ذكاء/,'artificial intelligence'],[/برمجه|مطورين|مبرمج/,'programming'],[/هواتف|ايفون|سامسونج|اندرويد/,'smartphone technology'],[/تقني|تكنولوجي|تكنولوجيا/,'technology'],[/العاب|قيمنق/,'video games'],[/شركات ناشيه|ستارت اب/,'startup'],[/فضاء|ناسا|صاروخ/,'space NASA'],[/عملات رقميه|بيتكوين|كريبتو/,'cryptocurrency bitcoin'],[/امن سيبراني|اختراق|هاكر/,'cybersecurity']];
+  async function newsAnswerLive(text){
+    const topic=newsTopic(text);const nt=norm(text);
+    for(const [re,q] of TECH_MAP){
+      if(!re.test(nt))continue;
+      try{
+        const r=await fetch('https://hn.algolia.com/api/v1/search_by_date?query='+encodeURIComponent(q)+'&tags=story&hitsPerPage=6');
+        const d=await r.json();const hits=(d.hits||[]).filter(h=>h.title&&h.created_at);
+        if(hits.length){
+          const lines=hits.map(h=>{let s='';try{s=h.url?new URL(h.url).hostname.replace('www.',''):''}catch(e){}const dt=new Date(h.created_at).toLocaleDateString('ar');return '• '+h.title+(s?' — '+s:'')+' ('+dt+')'+(h.url?'\n'+h.url:'')});
+          return reply('آخر أخبار '+(topic||'التقنية')+' — عناوين حية بتاريخها:\n\n'+lines.join('\n')+'\n\nالمصدر: Hacker News — عناوين تقنية عالمية تُحدّث باستمرار.',{search:true,sources:['news.ycombinator.com']});
+        }
+      }catch(e){}
+      break;
+    }
+    try{
+      const r=await fetch('https://ar.wikipedia.org/w/api.php?action=parse&page='+encodeURIComponent('بوابة:أحداث جارية')+'&prop=text&format=json&origin=*');
+      const d=await r.json();const htmlT=d&&d.parse&&d.parse.text&&d.parse.text['*'];
+      if(htmlT){
+        const items=[...htmlT.matchAll(/<li>([\s\S]*?)<\/li>/g)].map(m=>m[1].replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim()).filter(x=>/^\d{1,2}\s+(يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر)/.test(x)&&!x.includes('.mw-')&&x.length>25).slice(0,6);
+        if(items.length){
+          const head=topic?'ما عندي مصدر حي متخصص في «'+topic+'» — هاي آخر الأخبار العامة الحية بتاريخها:':'آخر الأخبار العامة — أحداث جارية بتاريخها:';
+          return reply(head+'\n\n'+items.map(x=>'• '+x).join('\n')+'\n\nالمصدر: ويكيبيديا العربية — بوابة الأحداث الجارية (تُحدّث يوميًا).',{search:true,sources:['ar.wikipedia.org']});
+        }
+      }
+    }catch(e){}
+    return null;
   }
   async function goldLiveAnswer(raw){
     const p=norm(raw);
@@ -1145,6 +1176,7 @@
     if(goldLive)return goldLive;
     const guard=liveFactGuard(text);
     if(guard)return guard;
+    if(newsTrigger(text)){const nw=await newsAnswerLive(text).catch(()=>null);if(nw)return nw;return reply('لا أستطيع جلب أخبار حية في هذه اللحظة — مصدر الأخبار غير متاح الآن. جرّب بعد قليل، ولن أخترع لك عناوين.',{search:true})}
     const wiki=await wikiSearchAnswer(text).catch(()=>null);
     if(wiki)return wiki;
     /* الطبقة الأولى: الخادم الحي — يخضع لحارس الهوية واللغة */
