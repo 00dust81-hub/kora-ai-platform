@@ -178,10 +178,12 @@ async function serverImage(en,w,h,seed){
  }
  return d.dataUrl;
 }
+const FRAMING=['wide shot','medium shot','close portrait framing','shot from a low angle','shot from a high angle','three-quarter view','side view','centered composition'];
 async function generateImage(prompt,opts={}){
  const ratio=opts.ratio||'16:9';
  const [w,h]=SIZES[ratio]||[1344,768];
- const en=opts.english||englishPrompt(prompt,opts.style);
+ let en=opts.english||englishPrompt(prompt,opts.style);
+ if(!opts.english&&opts.variation!==false){en+=', '+FRAMING[numericSeed(opts.seed||Date.now())%FRAMING.length]}
  let url=null,lastErr=null;
  // Server already walks backup engines; client retries twice with a NEW seed
  // so a rate-limited seed/request can never fail instantly on repeat.
