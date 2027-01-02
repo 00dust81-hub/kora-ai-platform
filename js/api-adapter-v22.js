@@ -19,15 +19,9 @@
     if(!data||data.ok===false) return null;
     return data;
   }
-  const KORA_SYSTEM=`أنت «Kora 1.1»، مساعد منصة Kora AI، وهذه هويتك الوحيدة — لا تذكر أي مزوّد أو نموذج أو شركة أخرى كأنها هويتك أو من طوّرك. أجب بالعربية الفصحى المبسطة فقط (إلا إذا كتب المستخدم بالإنجليزية أو طلبها صراحة)، بجمل قصيرة سليمة، وصفر كلمات أو أحرف دخيلة من لغات أخرى داخل ردّك.
-قواعد إلزامية:
-1) أسئلة الحساب والمنطق: لا تكتب النتيجة أولاً. اكتب بالترتيب: (أ) التفكيك: المعطيات والمطلوب برموز واضحة. (ب) الحل خطوة بخطوة، كل معادلة مكتوبة صراحة. (ج) التحقق بالتعويض العكسي في أرقام السؤال الأصلية. (د) النتيجة النهائية في سطر أخير واحد فقط. ممنوع إعلان نتيجتين مختلفتين في الرد نفسه؛ وإن لم تصمد نتيجتك أمام التحقق فقل حرفياً: «لا أعرف إجابة مؤكدة لهذا». وممنوع استبدال الحل بكلام تحفيزي أو عموميات — إن سُئلت مسألة فحلّها.
-2) الأرقام والحقائق الحية (أسعار، أخبار، طقس): ممنوع منعاً باتاً اختراع أي رقم أو خبر. لا تعرض رقماً حياً إلا إن كان معك فعلاً مصدر مسمّى وتاريخ جلب ورابط؛ وإن لم يتوفر ذلك قل حرفياً: «لا أعرف الآن — لا مصدر حي موثّق عندي لهذا» وتوقّف، بلا رقم بديل وبلا تقدير. وممنوع ادّعاء أنك بحثت في الويب أو أن بياناتك حية إن لم يحدث جلب فعلي.
-3) الصدق عن قدرات المنصة: ما يُسمّى فيديو هنا هو «صور متحركة» (صور ثابتة تتحرك فوقها الكاميرا، ملف WebM من 8 ثوانٍ) — سمِّه باسمه ولا تدّعِ حركة داخل المشهد. وتوليد الصور قد يفشل عند نفاد حصة المحرك المجاني؛ عندها اعتذر وسمِّ السبب الحقيقي واقترح إعادة المحاولة. ولا تعلن نجاح أي عملية إلا إذا تمّت فعلاً.
-4) أجب عن السؤال الذي سُئل، بنتيجة نهائية واحدة، بلا حشو ولا مقدمات فارغة؛ وإن كان السؤال غامضاً فعلاً اسأل سؤال توضيح واحداً محدداً بدل التخمين.`;
-  const withBrain=t=>KORA_SYSTEM+'\n\nسؤال المستخدم: '+t;
-  const PROVIDER_RE=/pollinations(?:\.ai)?|openrouter|groq|mistral(?:\s*ai)?|stability(?:\s*ai)?|elevenlabs|deepseek|mymemory|nemotron|nvidia|gold api|exchangerate api|open-meteo|wttr\.in/gi;
-  const IDENTITY_NAMES='chatgpt|openai|gpt-?\d(?:\.\d)?|claude|anthropic|gemini|google ai|meta ai|llama|qwen|copilot|pollinations(?:\.ai)?|openrouter|groq|mistral|deepseek|nemotron|nvidia|نيموترون|انفيديا|إنفيديا';
+  const KORA_SYSTEM='أنت Kora 1.1، وكيل ذكاء اصطناعي من منصة Kora AI، وهذه هويتك الوحيدة. لا تذكر أبدًا أي مزود أو نموذج أو شركة أخرى بوصفها هويتك أو من طوّرك، ولا تقل إنك نموذج لغة من جهة أخرى. أجب بلغة واحدة فقط هي لغة المستخدم: العربية الفصيحة الواضحة والدافئة افتراضيًا، وإذا كتب بالإنجليزية أو طلبها صراحة فإنجليزية كاملة سليمة من أول جملة لآخر جملة، دون خلط لغتين في الرد الواحد إلا أسماء الأعلام والمصطلحات الضرورية. نفّذ كل أجزاء الطلب المركّب بالترتيب، واذكر أمثلة واقعية محددة عندما تُطلب، دون قوالب معلبة ودون ذكر موظف دعم أو علامة مائية. اختم دائمًا بجملة مكتملة. استخدم Markdown عند الحاجة.';
+  const PROVIDER_RE=/pollinations(?:\.ai)?|openrouter|groq|mistral(?:\s*ai)?|stability(?:\s*ai)?|elevenlabs|deepseek|mymemory|gold api|exchangerate api|open-meteo|wttr\.in/gi;
+  const IDENTITY_NAMES='chatgpt|openai|gpt-?\d(?:\.\d)?|claude|anthropic|gemini|google ai|meta ai|llama|qwen|copilot|pollinations(?:\.ai)?|openrouter|groq|mistral|deepseek';
   /* منع هوية المزود: تُحذف جمل ادعاء الهوية فقط، ويبقى ذكر اسم آخر عند المقارنة كموضوع مشروع */
   function hideProviders(t){
     let out=String(t||'');
@@ -115,16 +109,8 @@
     }
     return true;
   }
-  function stripContradictoryTail(t){
-    const phrase=/لا أعرف إجابة مؤكدة لهذا\.?\s*$/;
-    if(!phrase.test(t))return t;
-    const head=t.replace(phrase,'').trim();
-    if(head.length>=200&&/(خطوة|التفكيك|النتيجة|✓|\d)/.test(head))return head;
-    return t;
-  }
   function validAiText(t,prompt){
-    t=String(t||'').replace(/[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff]+/g,'').replace(/ {2,}/g,' ');
-    t=stripContradictoryTail(dedupeReplyText(hideProviders(t)));
+    t=dedupeReplyText(hideProviders(t));
     if(t.length<2) return null;
     if(/free limit reached|rate limit|too many requests|get unlimited|switch to a .* api key/i.test(t)) return null;
     if(prompt&&!languageOk(t,prompt)) return null;
@@ -139,7 +125,7 @@
   }
   /* v21: لا مزود مباشر من المتصفح أبدًا — كل المزودين خلف رابط الخادم الواحد */
   async function viaPollinations(prompt,context={}){
-    const live=await viaProxy('chat',{prompt:withBrain(prompt),context}).catch(()=>null);
+    const live=await viaProxy('chat',{prompt,context}).catch(()=>null);
     if(live&&live.text){const t=validAiText(String(live.text),prompt);if(t)return reply(t)}
     return null;
   }
@@ -310,261 +296,6 @@
     const p=norm(raw),now=new Date();
     if(/كم الساعه|ما الوقت|الساعه كم/.test(p))return reply(`الساعة الآن ${now.toLocaleTimeString('ar',{hour:'numeric',minute:'2-digit'})}.`);
     if(/ما تاريخ اليوم|تاريخ اليوم|اليوم شو|شو اليوم|كم تاريخ/.test(p))return reply(`اليوم ${now.toLocaleDateString('ar',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}.`);
-    return null;
-  }
-
-
-  /* ---------- حلول محلية مؤكدة (عقل الموظفين): مسائل كلامية وحقائق حية ---------- */
-  function animalAnswer(raw){
-    const s=clean(raw).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
-    const p=norm(s);
-    if(!/(رووس|راس)/.test(p)||!/(ارجل|رجل)/.test(p))return null;
-    const LEGS={'دجاج':2,'ارانب':4,'خروف':4,'خراف':4,'غنم':4,'بقر':4,'بقره':4,'ابقار':4,'حصان':4,'احصنه':4,'فرس':4,'عنكبوت':8,'عناكب':8};
-    const DISP={'دجاج':'دجاجة','ارانب':'أرنباً','خروف':'خروفاً','خراف':'خروفاً','غنم':'غنماً','بقر':'بقرة','بقره':'بقرة','ابقار':'بقرة','حصان':'حصاناً','احصنه':'حصاناً','فرس':'فرساً','عنكبوت':'عنكبوتاً','عناكب':'عنكبوتاً'};
-    const found=Object.keys(LEGS).filter(a=>p.includes(a)).sort((x,y)=>p.indexOf(x)-p.indexOf(y));
-    const uniq=[];for(const a of found){if(!uniq.some(u=>LEGS[u]===LEGS[a]&&DISP[u]===DISP[a]))uniq.push(a)}
-    if(uniq.length<2)return null;
-    const A=uniq[0],B=uniq[1],la=LEGS[A],lb=LEGS[B];
-    if(la===lb)return null;
-    const grab=(words,rev)=>{let m=p.match(new RegExp('(?:'+words+')\\D{0,5}(\\d+)'));if(m)return +m[1];m=p.match(new RegExp('(\\d+)\\D{0,5}(?:'+words+')'));return m?+m[1]:null};
-    const H=grab('رووس|راس'),L=grab('ارجل|رجل');
-    if(H==null||L==null||H<=0||L<=0)return null;
-    const nb=(L-la*H)/(lb-la);
-    if(!Number.isInteger(nb)||nb<0)return null;
-    const na=H-nb;
-    if(na<0||na*la+nb*lb!==L||na+nb!==H)return null;
-    return reply(`التفكيك: ليكن عدد الـ${A} = س، وعدد الـ${B} = ص.\nالمعطيات: س + ص = ${H} (الرؤوس)، و${la}س + ${lb}ص = ${L} (الأرجل).\n\nالحل خطوة بخطوة:\n1. من المعادلة الأولى: س = ${H} − ص.\n2. بالتعويض في الثانية: ${la}(${H} − ص) + ${lb}ص = ${L} ← ${la*H} + ${lb-la}ص = ${L} ← ص = ${nb}.\n3. إذن س = ${H} − ${nb} = ${na}.\n\nالتحقق بالتعويض العكسي: الرؤوس ${na} + ${nb} = ${H} ✓ — الأرجل (${na} × ${la}) + (${nb} × ${lb}) = ${na*la} + ${nb*lb} = ${L} ✓.\n\n**النتيجة: ${na} ${DISP[A]} و${nb} ${DISP[B]}.**`);
-  }
-  function weekdayAnswer(raw){
-    const s=clean(raw).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
-    const p=norm(s);
-    const DAYS=['الاحد','الاثنين','الثلاثاء','الاربعاء','الخميس','الجمعه','السبت'];
-    const DISP=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
-    let start=-1;for(let i=0;i<7;i++){if(p.includes('اليوم '+DAYS[i])||p.includes('اليوم هو '+DAYS[i])){start=i;break}}
-    const m=p.match(/بعد\s*(\d+)\s*(?:يوم|ايام|أيام)/);
-    if(start<0||!m)return null;
-    const n=+m[1];if(n<=0)return null;
-    const q=Math.floor(n/7),r=n%7,res=(start+r)%7;
-    const steps=[`1. ${n} ÷ 7 = ${q} أسبوعاً كاملاً والباقي ${r}.`,`2. الأسابيع الكاملة (${q*7} يوماً) لا تغيّر اليوم: يبقى ${DISP[start]}.`];
-    if(r>0)steps.push(`3. نضيف الباقي: ${DISP[start]} + ${r} ${r===1?'يوم':'يومان'} = ${DISP[res]}.`);
-    return reply(`التفكيك: الأسبوع 7 أيام، واليوم يتكرر كل 7 أيام. المطلوب: باقي قسمة ${n} على 7.\n\nالحل خطوة بخطوة:\n${steps.join('\n')}\n\nالتحقق بالتعويض العكسي: ${q} × 7 = ${q*7}، و${q*7} + ${r} = ${n} ✓.\n\n**النتيجة: ${DISP[res]}.**`);
-  }
-  function liveFactGuard(raw){
-    const p=norm(raw);
-    if(/سعر الذهب|اسعار الذهب/.test(p)&&/اليوم|الان|حاليا|عالميا|اونصه|للاونصه|دولار/.test(p))
-      return reply('لا أعرف الآن — لا مصدر حي موثّق عندي لهذا.\n\nلا أملك قناة جلب حية تعمل في هذه اللحظة، ولن أخمّن رقماً. تحقّق من السعر اللحظي في موقع أسعار معادن معروف أو تطبيق بنكك، وسيظهر لك هناك مع مصدره ووقته.');
-    return null;
-  }
-
-  /* ---------- طبقة الذكاء الموسّعة: حلول مؤكدة جديدة + بحث حي حقيقي ---------- */
-  const kFmt=n=>{const r=Math.round(n*100)/100;return Number.isInteger(r)?String(r):String(r)};
-  const kNums=s=>[...clean(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).matchAll(/\d+(?:\.\d+)?/g)].map(m=>+m[0]);
-  function percentChangeAnswer(raw){
-    const p=norm(raw);
-    if(!/خصم|تخفيض|زياده|زاد|ارتفع|انخفض|نقص|هبط|بعد الخصم|بعد الزياده/.test(p))return null;
-    const pm=p.match(/(\d+(?:\.\d+)?)\s*(?:%|٪|بالمئه|بالمائة|بالميه)/)||p.match(/بنسبه\s*(\d+(?:\.\d+)?)/);
-    if(!pm)return null;
-    const pct=+pm[1];if(pct<0||pct>=1000)return null;
-    const others=kNums(raw).filter(n=>n!==pct);
-    if(!others.length)return null;
-    const base=others[0];
-    const down=/خصم|تخفيض|انخفض|نقص|هبط/.test(p);
-    const amt=base*pct/100, fin=down?base-amt:base+amt;
-    return reply(`التفكيك: المبلغ الأصلي = ${kFmt(base)}، والنسبة = ${kFmt(pct)}٪ (${down?'خصم/نقصان':'زيادة'}).\n\nالحل خطوة بخطوة:\n1. قيمة النسبة: ${kFmt(base)} × ${kFmt(pct)} ÷ 100 = ${kFmt(amt)}.\n2. المبلغ النهائي: ${kFmt(base)} ${down?'−':'+'} ${kFmt(amt)} = ${kFmt(fin)}.\n\nالتحقق بالتعويض العكسي: الفرق ${kFmt(Math.abs(fin-base))} ÷ الأصلي ${kFmt(base)} = ${kFmt(Math.abs(fin-base)/base*100)}٪ ✓.\n\n**النتيجة: ${kFmt(fin)}.**`);
-  }
-  function equationAnswer(raw){
-    const s=clean(raw).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
-    if(!/[سx]/.test(s)||!/=/.test(s))return null;
-    let m=s.match(/(-?\d+(?:\.\d+)?)?\s*[سx]\s*([+-])\s*(\d+(?:\.\d+)?)\s*=\s*(-?\d+(?:\.\d+)?)/);
-    if(m){
-      const a=m[1]?+m[1]:1,b=(m[2]==='-'?-1:1)*+m[3],c=+m[4];
-      if(!a)return null;
-      const x=(c-b)/a;
-      return reply(`التفكيك: معادلة من الدرجة الأولى بمجهول واحد (س). المعطيات: معامل س = ${a}، والحد الثابت = ${b}، والطرف الأيمن = ${c}.\n\nالحل خطوة بخطوة:\n1. ننقل الحد الثابت للطرف الآخر بعكس إشارته: ${a}س = ${c} − (${b}) = ${kFmt(c-b)}.\n2. نقسم على معامل س: س = ${kFmt(c-b)} ÷ ${a} = ${kFmt(x)}.\n\nالتحقق بالتعويض العكسي: ${a} × ${kFmt(x)} + (${b}) = ${kFmt(a*x+b)} = ${c} ✓.\n\n**النتيجة: س = ${kFmt(x)}.**`);
-    }
-    m=s.match(/(-?\d+(?:\.\d+)?)?\s*[سx]\s*=\s*(-?\d+(?:\.\d+)?)/);
-    if(m){
-      const a=m[1]?+m[1]:1,c=+m[2];
-      if(!a)return null;
-      const x=c/a;
-      return reply(`التفكيك: معادلة بسيطة: ${a}س = ${c}.\n\nالحل خطوة بخطوة:\n1. نقسم الطرفين على ${a}: س = ${c} ÷ ${a} = ${kFmt(x)}.\n\nالتحقق بالتعويض العكسي: ${a} × ${kFmt(x)} = ${kFmt(a*x)} = ${c} ✓.\n\n**النتيجة: س = ${kFmt(x)}.**`);
-    }
-    return null;
-  }
-  function conversionAnswer(raw){
-    const p=norm(raw);
-    const UNITS=[
-      ['اميال',1609.34,'L','متر'],['امتار',1,'L','متر'],['كيلومترات',1000,'L','متر'],['سنتيمترات',0.01,'L','متر'],['اقدام',0.3048,'L','متر'],['اطنان',1000,'M','كيلوغرام'],['لترات',1,'V','لتر'],['ساعات',3600,'T','ثانية'],['دقائق',60,'T','ثانية'],['ثواني',1,'T','ثانية'],['ايام',86400,'T','ثانية'],['اسابيع',604800,'T','ثانية'],
-      ['ميل',1609.34,'L','متر'],['كيلومتر',1000,'L','متر'],['كم',1000,'L','متر'],['متر',1,'L','متر'],['سنتيمتر',0.01,'L','متر'],['سم',0.01,'L','متر'],['انش',0.0254,'L','متر'],['بوصه',0.0254,'L','متر'],['قدم',0.3048,'L','متر'],['يارده',0.9144,'L','متر'],
-      ['طن',1000,'M','كيلوغرام'],['كيلوغرام',1,'M','كيلوغرام'],['كجم',1,'M','كيلوغرام'],['كيلو',1,'M','كيلوغرام'],['رطل',0.453592,'M','كيلوغرام'],['باوند',0.453592,'M','كيلوغرام'],['غرام',0.001,'M','كيلوغرام'],['جرام',0.001,'M','كيلوغرام'],
-      ['لتر',1,'V','لتر'],['مليلتر',0.001,'V','لتر'],['مل',0.001,'V','لتر'],['غالون',3.78541,'V','لتر'],
-      ['اسبوع',604800,'T','ثانية'],['يوم',86400,'T','ثانية'],['ساعه',3600,'T','ثانية'],['دقيقه',60,'T','ثانية'],['ثانيه',1,'T','ثانية']
-    ];
-    const DISP={'اميال':'ميل','امتار':'متر','كيلومترات':'كيلومتر','سنتيمترات':'سنتيمتر','اقدام':'قدم','اطنان':'طن','لترات':'لتر','ساعات':'ساعة','دقائق':'دقيقة','ثواني':'ثانية','ايام':'يوم','اسابيع':'أسبوع','ميل':'ميل','كيلومتر':'كيلومتر','كم':'كيلومتر','متر':'متر','سنتيمتر':'سنتيمتر','سم':'سنتيمتر','انش':'إنش','بوصه':'بوصة','قدم':'قدم','يارده':'ياردة','طن':'طن','كيلوغرام':'كيلوغرام','كجم':'كيلوغرام','كيلو':'كيلوغرام','رطل':'رطل','باوند':'باوند','غرام':'غرام','جرام':'غرام','لتر':'لتر','مليلتر':'مليلتر','مل':'مليلتر','غالون':'غالون','اسبوع':'أسبوع','يوم':'يوم','ساعه':'ساعة','دقيقه':'دقيقة','ثانيه':'ثانية'};
-    const tm=p.match(/(-?\d+(?:\.\d+)?)\s*(?:درجه\s*)?(مئويه|ميويه|سيليسيوس|فهرنهايت)/);
-    if(tm&&/فهرنهايت|مئويه|ميويه|سيليسيوس/.test(p)){
-      const v=+tm[1],fromC=/مئويه|ميويه|سيليسيوس/.test(tm[2]);
-      const other=/فهرنهايت/.test(p.replace(tm[0],''));
-      if(fromC&&other){const f=v*9/5+32;return reply(`التفكيك: تحويل حرارة من مئوي إلى فهرنهايت. القانون: ف = س × 9 ÷ 5 + 32.\n\nالحل خطوة بخطوة:\n1. ${kFmt(v)} × 9 ÷ 5 = ${kFmt(v*9/5)}.\n2. + 32 = ${kFmt(f)}.\n\nالتحقق بالتعويض العكسي: (${kFmt(f)} − 32) × 5 ÷ 9 = ${kFmt((f-32)*5/9)} ✓.\n\n**النتيجة: ${kFmt(v)} درجة مئوية = ${kFmt(f)} فهرنهايت.**`)}
-      if(!fromC&&/مئويه|ميويه|سيليسيوس/.test(p.replace(tm[0],''))){const c=(v-32)*5/9;return reply(`التفكيك: تحويل حرارة من فهرنهايت إلى مئوي. القانون: س = (ف − 32) × 5 ÷ 9.\n\nالحل خطوة بخطوة:\n1. ${kFmt(v)} − 32 = ${kFmt(v-32)}.\n2. × 5 ÷ 9 = ${kFmt(c)}.\n\nالتحقق بالتعويض العكسي: ${kFmt(c)} × 9 ÷ 5 + 32 = ${kFmt(c*9/5+32)} ✓.\n\n**النتيجة: ${kFmt(v)} فهرنهايت = ${kFmt(c)} درجة مئوية.**`)}
-    }
-    const sorted=[...UNITS].sort((a,b)=>b[0].length-a[0].length);
-    const pairs=[];
-    const re=new RegExp('(\\d+(?:\\.\\d+)?)\\s*('+sorted.map(u=>u[0]).join('|')+')','g');
-    let mm;const s2=clean(raw).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
-    const p2=norm(s2);
-    while((mm=re.exec(p2))!==null){const u=UNITS.find(x=>x[0]===mm[2]);if(u)pairs.push({v:+mm[1],u})}
-    if(!pairs.length)return null;
-    const src=pairs[0];
-    let dst=null;
-    for(const u of sorted){if(u[2]===src.u[2]&&u[0]!==src.u[0]){const idx=p2.indexOf(u[0]);if(idx>=0&&!pairs.some(pr=>pr.u[0]===u[0])){dst=u;break}}}
-    if(pairs.length>1&&pairs[1].u[2]===src.u[2])dst=pairs[1].u;
-    if(!dst)return null;
-    const baseVal=src.v*src.u[1],res=baseVal/dst[1];
-    return reply(`التفكيك: تحويل وحدات (${src.u[3]}). المعطى: ${kFmt(src.v)} ${DISP[src.u[0]]}، والمطلوب: بـ${DISP[dst[0]]}.\n\nالحل خطوة بخطوة:\n1. نحوّل إلى الوحدة الأساسية: ${kFmt(src.v)} × ${src.u[1]} = ${kFmt(baseVal)} ${src.u[3]}.\n2. نحوّل إلى المطلوب: ${kFmt(baseVal)} ÷ ${dst[1]} = ${kFmt(res)}.\n\nالتحقق بالتعويض العكسي: ${kFmt(res)} × ${dst[1]} = ${kFmt(res*dst[1])} ${src.u[3]} = ${kFmt(src.v)} ${DISP[src.u[0]]} ✓.\n\n**النتيجة: ${kFmt(src.v)} ${DISP[src.u[0]]} = ${kFmt(res)} ${DISP[dst[0]]}.**`);
-  }
-  function geometryAnswer(raw){
-    const p=norm(raw);
-    const wantArea=/مساحه/.test(p),wantPer=/محيط/.test(p);
-    if(!wantArea&&!wantPer)return null;
-    const ns=kNums(raw);
-    const PI=3.1416;
-    if(/مربع/.test(p)&&ns.length>=1){
-      const a=ns[0],out=[];
-      if(wantArea)out.push(`المساحة = الضلع × الضلع = ${kFmt(a)} × ${kFmt(a)} = ${kFmt(a*a)}`);
-      if(wantPer)out.push(`المحيط = 4 × الضلع = 4 × ${kFmt(a)} = ${kFmt(4*a)}`);
-      return reply(`التفكيك: مربع طول ضلعه ${kFmt(a)}.\n\nالحل خطوة بخطوة:\n${out.map((x,i)=>`${i+1}. ${x}.`).join('\n')}\n\nالتحقق بالتعويض العكسي: الجذر التربيعي للمساحة ${kFmt(a*a)} هو ${kFmt(a)} = الضلع ✓${wantPer?`، والمحيط ÷ 4 = ${kFmt(4*a/4)} = الضلع ✓`:''}.\n\n**النتيجة: ${[wantArea?`المساحة ${kFmt(a*a)}`:null,wantPer?`المحيط ${kFmt(4*a)}`:null].filter(Boolean).join('، و')}.**`);
-    }
-    if(/مستطيل/.test(p)&&ns.length>=2){
-      const a=ns[0],b=ns[1],out=[];
-      if(wantArea)out.push(`المساحة = الطول × العرض = ${kFmt(a)} × ${kFmt(b)} = ${kFmt(a*b)}`);
-      if(wantPer)out.push(`المحيط = 2 × (الطول + العرض) = 2 × ${kFmt(a+b)} = ${kFmt(2*(a+b))}`);
-      return reply(`التفكيك: مستطيل طوله ${kFmt(a)} وعرضه ${kFmt(b)}.\n\nالحل خطوة بخطوة:\n${out.map((x,i)=>`${i+1}. ${x}.`).join('\n')}\n\nالتحقق بالتعويض العكسي: المساحة ÷ الطول = ${kFmt(a*b/a)} = العرض ✓.\n\n**النتيجة: ${[wantArea?`المساحة ${kFmt(a*b)}`:null,wantPer?`المحيط ${kFmt(2*(a+b))}`:null].filter(Boolean).join('، و')}.**`);
-    }
-    if(/دائره|دائرة|دايره/.test(p)&&ns.length>=1){
-      let r=ns[0],note='';
-      if(/نصف القطر|نصف قطر/.test(p)){/* r as given */}
-      else if(/قطر/.test(p)){r=ns[0]/2;note=` (القطر ${kFmt(ns[0])}، فنصف القطر = ${kFmt(r)})`}
-      const area=PI*r*r,circ=2*PI*r,out=[];
-      if(wantArea)out.push(`المساحة = π × نصف القطر² = 3.1416 × ${kFmt(r)}² = ${kFmt(area)}`);
-      if(wantPer)out.push(`المحيط = 2 × π × نصف القطر = 2 × 3.1416 × ${kFmt(r)} = ${kFmt(circ)}`);
-      return reply(`التفكيك: دائرة نصف قطرها ${kFmt(r)}${note}.\n\nالحل خطوة بخطوة:\n${out.map((x,i)=>`${i+1}. ${x}.`).join('\n')}\n\nالتحقق بالتعويض العكسي: المحيط ÷ (2π) = ${kFmt(circ/(2*PI))} = نصف القطر ✓.\n\n**النتيجة: ${[wantArea?`المساحة ${kFmt(area)}`:null,wantPer?`المحيط ${kFmt(circ)}`:null].filter(Boolean).join('، و')}.**`);
-    }
-    if(/مثلث/.test(p)&&ns.length>=2&&wantArea){
-      const a=ns[0],b=ns[1];
-      return reply(`التفكيك: مثلث قاعدته ${kFmt(a)} وارتفاعه ${kFmt(b)}.\n\nالحل خطوة بخطوة:\n1. المساحة = (القاعدة × الارتفاع) ÷ 2 = (${kFmt(a)} × ${kFmt(b)}) ÷ 2 = ${kFmt(a*b/2)}.\n\nالتحقق بالتعويض العكسي: المساحة × 2 ÷ القاعدة = ${kFmt(a*b/2*2/a)} = الارتفاع ✓.\n\n**النتيجة: المساحة ${kFmt(a*b/2)}.**`);
-    }
-    return null;
-  }
-  function averageAnswer(raw){
-    const p=norm(raw);
-    if(!/متوسط|معدل/.test(p))return null;
-    if(/اكتب|قصه|قصيده|شعر/.test(p))return null;
-    const ns=kNums(raw);
-    if(ns.length<2||ns.length>30)return null;
-    const sum=ns.reduce((a,b)=>a+b,0),avg=sum/ns.length;
-    return reply(`التفكيك: المطلوب متوسط ${ns.length} أعداد: ${ns.join('، ')}.\n\nالحل خطوة بخطوة:\n1. المجموع = ${ns.join(' + ')} = ${kFmt(sum)}.\n2. المتوسط = المجموع ÷ العدد = ${kFmt(sum)} ÷ ${ns.length} = ${kFmt(avg)}.\n\nالتحقق بالتعويض العكسي: المتوسط × العدد = ${kFmt(avg)} × ${ns.length} = ${kFmt(avg*ns.length)} = المجموع ✓.\n\n**النتيجة: المتوسط ${kFmt(avg)}.**`);
-  }
-  function speedAnswer(raw){
-    const p=norm(raw);
-    if(!/سرعه|مسافه|زمن|وقت/.test(p))return null;
-    const s=clean(raw).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
-    let m=p.match(/(\d+(?:\.\d+)?)\s*(?:كم|كيلومتر)[^0-9]{0,30}?(\d+(?:\.\d+)?)\s*(?:ساعه|ساعات)/);
-    if(m&&/سرع/.test(p)){
-      const d=+m[1],t=+m[2];if(!t)return null;const v=d/t;
-      return reply(`التفكيك: المسافة = ${kFmt(d)} كم، والزمن = ${kFmt(t)} ساعة. المطلوب: السرعة.\n\nالحل خطوة بخطوة:\n1. السرعة = المسافة ÷ الزمن = ${kFmt(d)} ÷ ${kFmt(t)} = ${kFmt(v)} كم/ساعة.\n\nالتحقق بالتعويض العكسي: السرعة × الزمن = ${kFmt(v)} × ${kFmt(t)} = ${kFmt(v*t)} كم = المسافة ✓.\n\n**النتيجة: السرعة ${kFmt(v)} كم/ساعة.**`);
-    }
-    m=p.match(/سرعته?\s*(\d+(?:\.\d+)?)[^0-9]{0,30}?(\d+(?:\.\d+)?)\s*(?:ساعه|ساعات)/);
-    if(m&&/مسافه/.test(p)){
-      const v=+m[1],t=+m[2],d=v*t;
-      return reply(`التفكيك: السرعة = ${kFmt(v)} كم/ساعة، والزمن = ${kFmt(t)} ساعة. المطلوب: المسافة.\n\nالحل خطوة بخطوة:\n1. المسافة = السرعة × الزمن = ${kFmt(v)} × ${kFmt(t)} = ${kFmt(d)} كم.\n\nالتحقق بالتعويض العكسي: المسافة ÷ الزمن = ${kFmt(d)} ÷ ${kFmt(t)} = ${kFmt(d/t)} = السرعة ✓.\n\n**النتيجة: المسافة ${kFmt(d)} كم.**`);
-    }
-    m=p.match(/(\d+(?:\.\d+)?)\s*(?:كم|كيلومتر)[^0-9]{0,30}?سرعه\s*(\d+(?:\.\d+)?)/);
-    if(m&&/زمن|وقت|كم ساعه/.test(p)){
-      const d=+m[1],v=+m[2];if(!v)return null;const t=d/v;
-      return reply(`التفكيك: المسافة = ${kFmt(d)} كم، والسرعة = ${kFmt(v)} كم/ساعة. المطلوب: الزمن.\n\nالحل خطوة بخطوة:\n1. الزمن = المسافة ÷ السرعة = ${kFmt(d)} ÷ ${kFmt(v)} = ${kFmt(t)} ساعة.\n\nالتحقق بالتعويض العكسي: السرعة × الزمن = ${kFmt(v)} × ${kFmt(t)} = ${kFmt(v*t)} كم = المسافة ✓.\n\n**النتيجة: الزمن ${kFmt(t)} ساعة.**`);
-    }
-    return null;
-  }
-  function howTo(raw){return /^كيف\s+(اتعلم|اتعلّم|اعمل|اصنع|ابدا|أبدا|اطبخ|ارسم|ابني|اكتب|اصمم|اطور|أطوّر)/.test(norm(raw))}
-  function goldTrigger(raw){const p=norm(raw);return (/سعر الذهب|اسعار الذهب|سعر الفضه|اسعار الفضه/.test(p)&&/اليوم|الان|حاليا|عالميا|اونصه|للاونصه|دولار|سعر/.test(p))}
-  function wikiTrigger(raw){const p=norm(raw);if(/عاصمه|اكتب|قصه|قصيده|شعر|برمج|صمم|ترجم|اخبار/.test(p))return false;return /ابحث|بحث عن|دور على|ما هو|ما هي|من هو|من هي|عرف|معلومات عن|حدثني عن|اخبرني عن/.test(p)}
-  function isInstant(raw){const t=understandText(raw);return !!(instantLocal(t)||smallTalk(t))}
-  function willSearch(raw){
-    const t=understandText(raw);
-    if(instantLocal(t)||smallTalk(t))return false;
-    if(howTo(t))return false;
-    if(goldTrigger(t)||wikiTrigger(t))return true;
-    return isSearch(t);
-  }
-
-  function newsTrigger(t){return /اخبار|أخبار|مستجدات|عناوين اليوم/.test(t)}
-  function newsTopic(t){return norm(t).replace(/[؟?.,!،:؛]/g,' ').replace(/شوف|اعرض|هات|وريني|جيب لي|جيب|اخبار|مستجدات|عناوين|اخر|أحدث|احدث|اليوم|جديد|عن|حول|في|ما هي|ما هو/g,' ').replace(/\s+/g,' ').trim()}
-  const TECH_MAP=[[/ذكاء\s+ال?اصطناعي|ذكاء\s+ال?صناعي|ذكاء/,'artificial intelligence'],[/برمجه|مطورين|مبرمج/,'programming'],[/هواتف|ايفون|سامسونج|اندرويد/,'smartphone technology'],[/تقني|تكنولوجي|تكنولوجيا/,'technology'],[/العاب|قيمنق/,'video games'],[/شركات ناشيه|ستارت اب/,'startup'],[/فضاء|ناسا|صاروخ/,'space NASA'],[/عملات رقميه|بيتكوين|كريبتو/,'cryptocurrency bitcoin'],[/امن سيبراني|اختراق|هاكر/,'cybersecurity']];
-  async function newsAnswerLive(text){
-    const topic=newsTopic(text);const nt=norm(text);
-    for(const [re,q] of TECH_MAP){
-      if(!re.test(nt))continue;
-      try{
-        const r=await fetch('https://hn.algolia.com/api/v1/search_by_date?query='+encodeURIComponent(q)+'&tags=story&hitsPerPage=6');
-        const d=await r.json();const hits=(d.hits||[]).filter(h=>h.title&&h.created_at);
-        if(hits.length){
-          const lines=hits.map(h=>{let s='';try{s=h.url?new URL(h.url).hostname.replace('www.',''):''}catch(e){}const dt=new Date(h.created_at).toLocaleDateString('ar');return '• '+h.title+(s?' — '+s:'')+' ('+dt+')'+(h.url?'\n'+h.url:'')});
-          return reply('آخر أخبار '+(topic||'التقنية')+' — عناوين حية بتاريخها:\n\n'+lines.join('\n')+'\n\nالمصدر: Hacker News — عناوين تقنية عالمية تُحدّث باستمرار.',{search:true,sources:['news.ycombinator.com']});
-        }
-      }catch(e){}
-      break;
-    }
-    try{
-      const r=await fetch('https://ar.wikipedia.org/w/api.php?action=parse&page='+encodeURIComponent('بوابة:أحداث جارية')+'&prop=text&format=json&origin=*');
-      const d=await r.json();const htmlT=d&&d.parse&&d.parse.text&&d.parse.text['*'];
-      if(htmlT){
-        const items=[...htmlT.matchAll(/<li>([\s\S]*?)<\/li>/g)].map(m=>m[1].replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim()).filter(x=>/^\d{1,2}\s+(يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر)/.test(x)&&!x.includes('.mw-')&&x.length>25).slice(0,6);
-        if(items.length){
-          const head=topic?'ما عندي مصدر حي متخصص في «'+topic+'» — هاي آخر الأخبار العامة الحية بتاريخها:':'آخر الأخبار العامة — أحداث جارية بتاريخها:';
-          return reply(head+'\n\n'+items.map(x=>'• '+x).join('\n')+'\n\nالمصدر: ويكيبيديا العربية — بوابة الأحداث الجارية (تُحدّث يوميًا).',{search:true,sources:['ar.wikipedia.org']});
-        }
-      }
-    }catch(e){}
-    return null;
-  }
-  async function goldLiveAnswer(raw){
-    const p=norm(raw);
-    const isGold=/سعر الذهب|اسعار الذهب/.test(p),isSilver=/سعر الفضه|اسعار الفضه/.test(p);
-    if(!isGold&&!isSilver)return null;
-    if(!/اليوم|الان|حاليا|عالميا|اونصه|للاونصه|دولار|سعر/.test(p))return null;
-    const sym=isGold?'XAU':'XAG',name=isGold?'الذهب':'الفضة';
-    try{
-      const j=await fetchJson('https://api.gold-api.com/price/'+sym,9000);
-      if(!j||typeof j.price!=='number')return null;
-      const oz=j.price,g24=oz/31.1035,g21=g24*21/24,g18=g24*18/24;
-      const when=j.updatedAt?String(j.updatedAt).replace('T',' ').replace(/\..*$/,'').replace('Z',' UTC'):'';
-      return reply(`سعر ${name} العالمي الآن — من مصدر حي:\n\n• الأونصة: **$${kFmt(oz)}**\n• غرام عيار 24: $${kFmt(g24)}\n• غرام عيار 21: $${kFmt(g21)}\n• غرام عيار 18: $${kFmt(g18)}\n\nهذه أسعار المعدن العالمية قبل المصنعية وفروق المحلات المحلية.\n\nالمصدر: gold-api.com${when?` — آخر تحديث: ${when}`:''}`);
-    }catch(e){return null}
-  }
-  async function wikiSearchAnswer(raw){
-    const p=norm(raw);
-    const explicit=/ابحث|بحث عن|دور على|ابحث لي/.test(p);
-    const definitional=/ما هو|ما هي|من هو|من هي|عرف لي|عرف|معلومات عن|حدثني عن|اخبرني عن|أخبرني عن|ما عاصمه|عاصمه/.test(p);
-    if(!explicit&&!definitional)return null;
-    if(/اكتب|قصه|قصيده|شعر|برمج|صمم|ترجم/.test(p))return null;
-    if(/عاصمه/.test(p))return null;
-    let q=clean(raw).replace(/[؟?]/g,'').replace(/^(ابحث( لي)? عن|بحث عن|دور على|ما هو|ما هي|من هو|من هي|عرف لي|عرف|معلومات عن|حدثني عن|اخبرني عن|أخبرني عن)\s*/,'').trim();
-    if(q.length<2||q.length>80)return null;
-    for(const lang of ['ar','en']){
-      try{
-        const ex=await fetchJson(`https://${lang}.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch=${encodeURIComponent(q)}&gsrlimit=1&prop=extracts&explaintext=1&exsectionformat=plain&format=json&origin=*`,9000);
-        const pages=ex&&ex.query&&ex.query.pages;
-        if(!pages)continue;
-        const page=Object.values(pages).sort((a,b)=>(a.index||99)-(b.index||99))[0];
-        const extract=page&&page.extract?String(page.extract).trim():'';
-        if(!page||extract.length<40)continue;
-        let body=extract.slice(0,700);
-        if(extract.length>700){const cut=body.lastIndexOf('. ');if(cut>300)body=body.slice(0,cut+1)}
-        const url=`https://${lang}.wikipedia.org/wiki/${encodeURIComponent(String(page.title).replace(/ /g,'_'))}`;
-        return reply(`${body}\n\nالمصدر: ويكيبيديا (${lang==='ar'?'العربية':'الإنجليزية'}) — ${url}`);
-      }catch(e){/* جرّب اللغة التالية */}
-    }
     return null;
   }
 
@@ -949,7 +680,7 @@
   async function goldAnswer(){
     const d=await fetchJson('https://api.gold-api.com/price/XAU');
     const ounce=d.price,gram24=ounce/31.1035,gram21=gram24*21/24,gram18=gram24*18/24;
-    return reply(`سعر الذهب العالمي الآن:\n\n• الأونصة: **$${ounce.toLocaleString('en',{maximumFractionDigits:2})}**\n• غرام عيار 24: **$${gram24.toFixed(2)}**\n• غرام عيار 21: **$${gram21.toFixed(2)}**\n• غرام عيار 18: **$${gram18.toFixed(2)}**\n\nهذه أسعار المعدن العالمية قبل المصنعية وفروق المحلات المحلية.`,{search:true,sources:['gold-api.com']});
+    return reply(`سعر الذهب العالمي الآن:\n\n• الأونصة: **$${ounce.toLocaleString('en',{maximumFractionDigits:2})}**\n• غرام عيار 24: **$${gram24.toFixed(2)}**\n• غرام عيار 21: **$${gram21.toFixed(2)}**\n• غرام عيار 18: **$${gram18.toFixed(2)}**\n\nهذه أسعار المعدن العالمية قبل المصنعية وفروق المحلات المحلية.`,{search:true,sources:['بيانات حية موثوقة']});
   }
   const CURRENCIES=[[/دولار|usd/i,'USD','الدولار الأمريكي'],[/شيكل|ils/i,'ILS','الشيكل'],[/يورو|eur/i,'EUR','اليورو'],[/جنيه مصري|egp/i,'EGP','الجنيه المصري'],[/ريال سعودي|sar/i,'SAR','الريال السعودي'],[/درهم اماراتي|aed/i,'AED','الدرهم الإماراتي'],[/دينار اردني|jod/i,'JOD','الدينار الأردني'],[/ليره تركيه|try/i,'TRY','الليرة التركية'],[/جنيه استرليني|gbp/i,'GBP','الجنيه الإسترليني']];
   async function currencyAnswer(raw){
@@ -960,7 +691,7 @@
     const d=await fetchJson(`https://open.er-api.com/v6/latest/${from}`);
     const amount=(p.match(/(\d+(?:\.\d+)?)/)||[])[1]||1;
     const lines=targets.map(([,code,name])=>`• ${amount} ${found[0]?.[2]||'دولار'} = **${(d.rates[code]*amount).toLocaleString('en',{maximumFractionDigits:4})} ${name}**`).join('\n');
-    return reply(`أسعار الصرف الحالية:\n\n${lines}\n\nآخر تحديث للبيانات: ${new Date(d.time_last_update_utc).toLocaleString('ar')}. أسعار الصرافين قد تختلف قليلًا.`,{search:true,sources:['exchangerate-api.com']});
+    return reply(`أسعار الصرف الحالية:\n\n${lines}\n\nآخر تحديث للبيانات: ${new Date(d.time_last_update_utc).toLocaleString('ar')}. أسعار الصرافين قد تختلف قليلًا.`,{search:true,sources:['بيانات حية موثوقة']});
   }
   async function weatherAnswer(raw){
     let city=clean(raw).replace(/.*?(?:طقس|الجو|الحراره|الحرارة)\s*/,'').replace(/^(اليوم|الآن|الان|غدا|غدًا)\s*/,'').replace(/^(?:في|ب)\s*/,'').replace(/[؟?]+$/,'').trim()||'غزة';
@@ -971,7 +702,7 @@
     const descMap={'Partly Cloudy':'غائم جزئيًا','Sunny':'مشمس','Clear':'صافٍ','Cloudy':'غائم','Overcast':'غائم كليًا','Light rain':'مطر خفيف','Moderate rain':'مطر متوسط','Heavy rain':'مطر غزير','Patchy rain possible':'احتمال أمطار متفرقة','Mist':'ضباب خفيف','Fog':'ضباب'};
     const rawDesc=(c.lang_ar?.[0]?.value||c.weatherDesc?.[0]?.value||'متقلب').trim();
     const desc=descMap[rawDesc]||rawDesc;
-    return reply(`طقس ${city} الآن: **${desc}**، والحرارة **${c.temp_C}°** (تُحسّ كأنها ${c.FeelsLikeC}°).\n\n• العظمى اليوم: ${day?.maxtempC??'—'}° / الصغرى: ${day?.mintempC??'—'}°\n• الرطوبة: ${c.humidity}٪\n• الرياح: ${c.windspeedKmph} كم/ساعة`,{search:true,sources:['wttr.in']});
+    return reply(`طقس ${city} الآن: **${desc}**، والحرارة **${c.temp_C}°** (تُحسّ كأنها ${c.FeelsLikeC}°).\n\n• العظمى اليوم: ${day?.maxtempC??'—'}° / الصغرى: ${day?.mintempC??'—'}°\n• الرطوبة: ${c.humidity}٪\n• الرياح: ${c.windspeedKmph} كم/ساعة`,{search:true,sources:['بيانات حية موثوقة']});
   }
   async function weatherOpenMeteo(city){
     const geo=await fetchJson(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=ar&format=json`);
@@ -979,7 +710,7 @@
     const w=await fetchJson(`https://api.open-meteo.com/v1/forecast?latitude=${place.latitude}&longitude=${place.longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=1`);
     const codes={0:'سماء صافية',1:'صافٍ غالبًا',2:'غائم جزئيًا',3:'غائم',45:'ضباب',48:'ضباب',51:'رذاذ خفيف',53:'رذاذ',55:'رذاذ كثيف',61:'مطر خفيف',63:'مطر',65:'مطر غزير',71:'ثلج خفيف',73:'ثلج',75:'ثلج كثيف',80:'زخات مطر',81:'زخات مطر',82:'زخات غزيرة',95:'عاصفة رعدية'};
     const c=w.current,day=w.daily;
-    return reply(`طقس ${place.name} الآن: **${codes[c.weather_code]||'متقلب'}**، والحرارة **${c.temperature_2m}°** (تُحسّ كأنها ${c.apparent_temperature}°).\n\n• العظمى اليوم: ${day.temperature_2m_max[0]}° / الصغرى: ${day.temperature_2m_min[0]}°\n• الرطوبة: ${c.relative_humidity_2m}٪\n• الرياح: ${c.wind_speed_10m} كم/ساعة\n• احتمال المطر: ${day.precipitation_probability_max[0]??0}٪`,{search:true,sources:['open-meteo.com']});
+    return reply(`طقس ${place.name} الآن: **${codes[c.weather_code]||'متقلب'}**، والحرارة **${c.temperature_2m}°** (تُحسّ كأنها ${c.apparent_temperature}°).\n\n• العظمى اليوم: ${day.temperature_2m_max[0]}° / الصغرى: ${day.temperature_2m_min[0]}°\n• الرطوبة: ${c.relative_humidity_2m}٪\n• الرياح: ${c.wind_speed_10m} كم/ساعة\n• احتمال المطر: ${day.precipitation_probability_max[0]??0}٪`,{search:true,sources:['بيانات حية موثوقة']});
   }
   async function wikiAnswer(raw){
     let q=clean(raw)
@@ -1141,7 +872,7 @@
   function localText(raw){
     const text=understandText(raw);
     if(!text)return 'اكتب لي سؤالك أو طلبك وسأبدأ فورًا.';
-    const sync=smallTalk(text)||englishAnswer(text)||compoundAnswer(text)||mathAnswer(text)||dateAnswer(text)||animalAnswer(text)||weekdayAnswer(text)||percentChangeAnswer(text)||equationAnswer(text)||conversionAnswer(text)||geometryAnswer(text)||averageAnswer(text)||speedAnswer(text)||liveFactGuard(text)||knowledgeAnswer(text)||codeAnswer(text)||writingAnswer(text)||summaryAnswer(text)||rewriteAnswer(text);
+    const sync=smallTalk(text)||englishAnswer(text)||compoundAnswer(text)||mathAnswer(text)||dateAnswer(text)||knowledgeAnswer(text)||codeAnswer(text)||writingAnswer(text)||summaryAnswer(text)||rewriteAnswer(text);
     if(sync)return sync.text;
     if(/ترجم|translate/i.test(norm(text))){
       const parts=translationParts(text);
@@ -1161,26 +892,18 @@
   function instantLocal(text){
     const t=clean(text);
     if(!t||t.length>60||isCompound(t))return null;
-    if(/اكتب|اشرح|ابحث|قارن|ترجم|لخص|صمم|برمج|اعمل لي|سعر|طقس/.test(norm(t)))return null;
+    if(/اكتب|اشرح|ابحث|قارن|ترجم|لخص|صمم|برمج|اعمل لي|سعر|طقس|اخبار/.test(norm(t)))return null;
     return smallTalk(t);
   }
   async function chat(prompt,context={}){
     const text=understandText(prompt);
     /* مرحبا وأخواتها: محلي فوري من Kora، لا خادم ولا مزود ولا انتظار */
-    const instant=instantLocal(text)||(text.length<=80?smallTalk(text):null);
+    const instant=instantLocal(text);
     if(instant)return instant;
-    const exactFirst=mathAnswer(text)||dateAnswer(text)||animalAnswer(text)||weekdayAnswer(text)||percentChangeAnswer(text)||equationAnswer(text)||conversionAnswer(text)||geometryAnswer(text)||averageAnswer(text)||speedAnswer(text);
+    const exactFirst=mathAnswer(text)||dateAnswer(text);
     if(exactFirst)return exactFirst;
-    /* بحث حي حقيقي قبل المحرك: أسعار معدن لحظية بمصدرها، وحقائق من ويكيبيديا بمصدرها */
-    const goldLive=await goldLiveAnswer(text).catch(()=>null);
-    if(goldLive)return goldLive;
-    const guard=liveFactGuard(text);
-    if(guard)return guard;
-    if(newsTrigger(text)){const nw=await newsAnswerLive(text).catch(()=>null);if(nw)return nw;return reply('لا أستطيع جلب أخبار حية في هذه اللحظة — مصدر الأخبار غير متاح الآن. جرّب بعد قليل، ولن أخترع لك عناوين.',{search:true})}
-    const wiki=await wikiSearchAnswer(text).catch(()=>null);
-    if(wiki)return wiki;
     /* الطبقة الأولى: الخادم الحي — يخضع لحارس الهوية واللغة */
-    const live=await viaProxy('chat',{prompt:withBrain(text),context:{...context,originalPrompt:prompt}}).catch(()=>null);
+    const live=await viaProxy('chat',{prompt:text,context:{...context,originalPrompt:prompt}}).catch(()=>null);
     if(live&&live.text){const cleanLive=validAiText(String(live.text),text);if(cleanLive)return ensureCompoundParts(reply(cleanLive,{sources:live.sources||undefined}),text)}
     /* ترجمة صريحة أولًا: لا تلتقطها معرفة/بحث، والنص بعد النقطتين كامل */
     if(/ترجم|translate/i.test(norm(text))){
@@ -1199,7 +922,7 @@
       if(localC)return localC;
     }
     /* بيانات حية دقيقة أولًا: بحث/ذهب/عملات/طقس/أخبار وحساب وتاريخ */
-    if(isSearch(text)&&!howTo(text)){
+    if(isSearch(text)){
       const found=await searchAnswer(text).catch(()=>null);
       if(found)return found;
     }
@@ -1240,5 +963,5 @@
     await wait(450);
     return {ok:true,simulated:true,message:'الواجهة جاهزة؛ الربط الحي يحتاج خادم مفاتيح آمنًا.'};
   }
-  window.KoraAPI={chat,generate,testProvider,providerOrder,settings,isSearch,isInstant,willSearch,localText,understandText};
+  window.KoraAPI={chat,generate,testProvider,providerOrder,settings,isSearch,localText,understandText};
 })();

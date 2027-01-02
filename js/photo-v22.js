@@ -64,28 +64,6 @@ const CONCEPTS=[
  [/نسر|طائر|طيور/,'birds flying in the sky'],
  [/فراشة/,'a colorful butterfly on a flower']
 ];
-CONCEPTS.push(
- [/شخص|انسان|إنسان/,'a person, full body view'],
- [/واقف|واقفة|يقف|وقوف/,'standing upright'],
- [/تحت المطر/,'standing in heavy rain, soaked clothes, puddles reflecting light'],
- [/رياح|عاصفة|عواصف|عاصف/,'strong wind, clothes and hair blowing dramatically, leaves flying in the air'],
- [/جالس|يجلس|جلوس/,'sitting'],
- [/يمشي|ماشي|يسير/,'walking'],
- [/يركض|يجري|ركض/,'running'],
- [/يبتسم|مبتسم/,'smiling warmly'],
- [/قلعة|قلاع/,'ancient stone castle'],
- [/مقهى|كافيه/,'cozy cafe'],
- [/عجوز|مسن/,'an elderly wise man'],
- [/جندي|جنود/,'a soldier in uniform'],
- [/ملك/,'a king wearing a crown and royal robe'],
- [/أميرة|اميرة/,'a princess in an elegant gown'],
- [/ممطر|أمطار|امطار/,'rainy weather, wet streets with reflections'],
- [/ثلجي|ثلوج/,'snowy winter scene'],
- [/مظلم|ظلام/,'dark moody atmosphere'],
- [/سعيد|سعادة/,'happy joyful mood'],
- [/حزين/,'sad emotional mood'],
- [/وحيد|منفرد/,'a solitary figure alone']
-);
 function styleFor(prompt){
  const p=String(prompt||'');
  if(/أبيض وأسود|ابيض واسود|أحادي/.test(p))return'أبيض وأسود';
@@ -100,36 +78,17 @@ function cleanPrompt(prompt){
   .replace(/اصنع|أنشئ|انشئ|ولّد|ولد|ارسم|اعمل|صمم|لي|صورة|صوره|فيديو|بأسلوب|باسلوب|واقعي|سينمائي|ذهبي|ليلي|أبيض وأسود|ابيض واسود|حيوي/g,' ')
   .replace(/[:：،,]/g,' ').replace(/\s+/g,' ').trim();
 }
-const WORDS={'شخص':'person','رجل':'man','امرأة':'woman','شاب':'young man','فتاة':'young woman','ولد':'boy','بنت':'girl','طفل':'child','أطفال':'children','عجوز':'elderly man','صديق':'friend','أصدقاء':'friends','عائلة':'family','جندي':'soldier','طبيب':'doctor','معلم':'teacher','مزارع':'farmer','صياد':'fisherman','ملك':'king','أميرة':'princess','فارس':'knight','محارب':'warrior','طيار':'pilot','بحار':'sailor','طباخ':'chef','فنان':'artist','مصور':'photographer','لاعب':'player','حارس':'guard','سائق':'driver','مهندس':'engineer','عالم':'scientist','بطل':'hero','أشخاص':'people','ناس':'people','نساء':'women','رجال':'men','واقف':'standing','يقف':'standing','جالس':'sitting','يمشي':'walking','يركض':'running','يقز':'jumping','يسبح':'swimming','يطير':'flying','يرقص':'dancing','يضحك':'laughing','يبتسم':'smiling','يبكي':'crying','ينظر':'looking','يشرب':'drinking','يأكل':'eating','يقرأ':'reading','يكتب':'writing','يحمل':'holding','يركب':'riding','يقود':'driving','يلعب':'playing','نائم':'sleeping','رياح':'wind','عاصفة':'storm','مطر':'rain','ممطر':'rainy','ثلج':'snow','شمس':'sun','مشمس':'sunny','غيوم':'clouds','برق':'lightning','ضباب':'fog','غروب':'sunset','شروق':'sunrise','ليل':'night','نهار':'day','سماء':'sky','بحر':'sea','محيط':'ocean','نهر':'river','بحيرة':'lake','جبل':'mountain','وادي':'valley','صحراء':'desert','غابة':'forest','شجرة':'tree','زهرة':'flower','عشب':'grass','طريق':'road','شارع':'street','مدينة':'city','قرية':'village','بيت':'house','منزل':'home','قلعة':'castle','قصر':'palace','مسجد':'mosque','جسر':'bridge','برج':'tower','سوق':'market','مقهى':'cafe','مطعم':'restaurant','مدرسة':'school','جامعة':'university','مستشفى':'hospital','حديقة':'garden','ميناء':'port','مطار':'airport','سفينة':'ship','قارب':'boat','سيارة':'car','قطار':'train','طائرة':'airplane','دراجة':'bicycle','حصان':'horse','جمل':'camel','كلب':'dog','قط':'cat','طائر':'bird','سمكة':'fish','كتاب':'book','هاتف':'phone','ساعة':'watch','كرسي':'chair','طاولة':'table','باب':'door','نافذة':'window','سيف':'sword','درع':'shield','تاج':'crown','علم':'flag','كبير':'big','صغير':'small','طويل':'tall','جميل':'beautiful','رائع':'amazing','قديم':'ancient','جديد':'new','حديث':'modern','فاخر':'luxury','ذهبي':'golden','فضي':'silver','أحمر':'red','أزرق':'blue','أخضر':'green','أصفر':'yellow','أبيض':'white','أسود':'black','قوي':'strong','سريع':'fast','هادئ':'calm','سعيد':'happy','حزين':'sad','وحيد':'alone','مظلم':'dark','مضيء':'bright','تحت':'under','فوق':'above','أمام':'in front of','خلف':'behind','بجانب':'beside','داخل':'inside','خارج':'outside','على':'on','مع':'with','بدون':'without','أولاد':'children','اولاد':'children','يلعبون':'playing','بيلعب':'playing','تلعب':'playing','حمراء':'red','صغيرة':'small','كبيرة':'big','بيضاء':'white','سوداء':'black','زرقاء':'blue','خضراء':'green','صفراء':'yellow','طويلة':'tall','قصيرة':'short','بقرة':'cow','دجاجة':'hen','خروف':'sheep','ماعز':'goat','فيل':'elephant','زرافة':'giraffe','نمر':'tiger','ذئب':'wolf','ثعلب':'fox','أرنب':'rabbit','غزال':'gazelle','قرد':'monkey','دب':'bear','بطة':'duck','عصفور':'small bird'};
-function translateWords(cleaned){
- const out=[];
- for(let tok of String(cleaned||'').split(/\s+/)){
-  if(!tok)continue;
-  let w=WORDS[tok];
-  if(!w&&tok.startsWith('ال'))w=WORDS[tok.slice(2)];
-  if(!w&&/^[وفبل]ال/.test(tok))w=WORDS[tok.slice(3)];
-  if(!w&&tok.startsWith('و'))w=WORDS[tok.slice(1)];
-  if(w&&!out.includes(w))out.push(w);
-  if(out.length>=22)break;
- }
- return out;
-}
 function englishPrompt(prompt,style){
  const raw=String(prompt||'');
  const hits=[];
  for(const [re,en] of CONCEPTS) if(re.test(raw)&&!hits.includes(en)) hits.push(en);
  const cleaned=cleanPrompt(raw);
- const parts=[...hits];
- for(const w of translateWords(cleaned)){if(!parts.join(' ').includes(w))parts.push(w)}
  const hasLatin=/[a-zA-Z]{3,}/.test(cleaned);
- if(hasLatin){const lat=cleaned.replace(/[^\x00-\x7F]+/g,' ').replace(/\s+/g,' ').trim();if(lat)parts.push(lat)}
- let subject=parts.join(', ');
- if(!subject) subject='breathtaking cinematic scene';
+ let subject=hits.join(', ');
+ if(hasLatin) subject=(subject?subject+', ':'')+cleaned.replace(/[^\x00-\x7F]+/g,' ').replace(/\s+/g,' ').trim();
+ if(!subject) subject='breathtaking cinematic scene inspired by: '+cleaned;
  const st=STYLE_EN[style]||STYLE_EN[styleFor(raw)]||STYLE_EN['سينمائي'];
- let suffix=st+', ultra high quality, sharp focus, rich details, no text, no watermark';
- if(/person|man|woman|boy|girl|child|people|soldier|king|knight|princess|portrait/i.test(subject))suffix+=', realistic human anatomy, natural pose, detailed expressive face, lifelike skin texture, full body visible';
- if(!/كرتون|رسم|انمي|cartoon|anime|illustration/i.test(raw))suffix+=', not cartoon, not anime, not CGI game render';
- return subject+', '+suffix;
+ return subject+', '+st+', ultra high quality, sharp focus, rich details, no text, no watermark';
 }
 function numericSeed(seed){
  let h=2166136261;const s=String(seed||Date.now());
@@ -173,18 +132,15 @@ async function serverImage(en,w,h,seed){
  }finally{clearTimeout(timer)}
  const d=await r.json().catch(()=>null);
  if(!r.ok||!d||!d.dataUrl){
-  let detail=(d&&(d.message||d.error))||('HTTP '+r.status);
-  if(/FREE_LIMIT|IMAGE_RATE_LIMIT|limit reached|pollinations|flux|turbo|seed/i.test(detail))detail='محرك الصور المجاني وصل لحدّ الاستخدام الآن. انتظر دقيقة ثم جرّب مجددًا.';
+  const detail=(d&&(d.message||d.error))||('HTTP '+r.status);
   const err=new Error(detail);err.status=r.status;err.code=d&&d.code;throw err;
  }
  return d.dataUrl;
 }
-const FRAMING=['wide shot','medium shot','close portrait framing','shot from a low angle','shot from a high angle','three-quarter view','side view','centered composition'];
 async function generateImage(prompt,opts={}){
  const ratio=opts.ratio||'16:9';
  const [w,h]=SIZES[ratio]||[1344,768];
- let en=opts.english||englishPrompt(prompt,opts.style);
- if(!opts.english&&opts.variation!==false){en+=', '+FRAMING[numericSeed(opts.seed||Date.now())%FRAMING.length]}
+ const en=opts.english||englishPrompt(prompt,opts.style);
  let url=null,lastErr=null;
  // Server already walks backup engines; client retries twice with a NEW seed
  // so a rate-limited seed/request can never fail instantly on repeat.

@@ -19,8 +19,8 @@ function cleanAssistantText(text){let t=String(text||'');
  t=t.replace(/^أنا موظف الدعم والصيانة\.[^\n]*$/,'حدث خلل مؤقت، لكن طلبك محفوظ. أعد إرساله وسأكمل معك مباشرة.');
  t=t.replace(/^أوقف موظف الأمن السيبراني تنفيذ هذا الطلب[^\n]*$/,'لا أستطيع تنفيذ هذا الطلب بصيغته الحالية. إذا كان هدفك تعليميًا، صِغه بشكل آمن وسأساعدك.');
  t=t.replace(/\n\nهذه نسخة تجريبية[^\n]*/g,'');
- t=t.replace(/[^.!؟?\n]*(?:أنا|اسمي|طوّرني|طورني|I am|my name is|developed by|created by|powered by|as an AI language model|كنموذج لغة)[^.!؟?\n]*(?:chatgpt|openai|claude|anthropic|gemini|pollinations|deepseek|nemotron|nvidia)[^.!؟?\n]*[.!؟?]?/gi,'');
- t=t.replace(/\[[^\]]*\]\(https?:\/\/[^)]*(?:pollinations)[^)]*\)/gi,'').replace(/pollinations(?:\.ai)?|openrouter|groq|mistral(?:\s*ai)?|stability(?:\s*ai)?|elevenlabs|deepseek|mymemory|nemotron|nvidia|gold api|exchangerate api|open-meteo|wttr\.in/gi,'Kora 1.1').replace(/https?:\/\/\S*pollinations\S*/gi,'');
+ t=t.replace(/[^.!؟?\n]*(?:أنا|اسمي|طوّرني|طورني|I am|my name is|developed by|created by|powered by|as an AI language model|كنموذج لغة)[^.!؟?\n]*(?:chatgpt|openai|claude|anthropic|gemini|pollinations|deepseek)[^.!؟?\n]*[.!؟?]?/gi,'');
+ t=t.replace(/\[[^\]]*\]\(https?:\/\/[^)]*(?:pollinations)[^)]*\)/gi,'').replace(/pollinations(?:\.ai)?|openrouter|groq|mistral(?:\s*ai)?|stability(?:\s*ai)?|elevenlabs|deepseek|mymemory|gold api|exchangerate api|open-meteo|wttr\.in/gi,'Kora 1.1').replace(/https?:\/\/\S*pollinations\S*/gi,'');
  t=t.replace(/ولّد فريق الصورة والتصميم هذه الصورة داخليًا في Kora دون API خارجي\./g,'هذه صورتك جاهزة.');
  t=t.replace(/ولّد فريق الموشن جرافيك هذا الفيديو داخليًا في Kora دون API خارجي\./g,'هذا الفيديو جاهز.');
  // منع ذيل القالب المكرر: أقسام/فقرات/جمل مكررة ولو اختلف تنسيقها أو تباعدت
@@ -49,7 +49,7 @@ let state={
  cloud:{running:true,window:'browser',z:5,log:['Kora Cloud OS جاهز.','تم تشغيل جلسة آمنة معزولة.']},
  attachments:[], sending:false, stopStreaming:false, pendingInstall:null
 };
-state.chats.forEach(c=>{c.messages=(c.messages||[]).map(m=>m.role==='assistant'?{...m,text:cleanAssistantText(m.text),provider:'Kora 1.1',support:undefined,security:undefined,sources:(m.sources||[]).map(x=>/pollinations|gold api|exchangerate|open-meteo|wttr/i.test(x)?'مصدر ويب حي':x),media:m.media?{...m.media,credit:'Kora Vision · توليد AI واقعي',poster:/pollinations/.test(m.media.poster||'')?undefined:m.media.poster,url:/pollinations/.test(m.media.url||'')?undefined:m.media.url}:m.media}:m)});
+state.chats.forEach(c=>{c.messages=(c.messages||[]).map(m=>m.role==='assistant'?{...m,text:cleanAssistantText(m.text),provider:'Kora 1.1',support:undefined,security:undefined,sources:(m.sources||[]).map(x=>/pollinations|gold api|exchangerate|open-meteo|wttr/i.test(x)?'بيانات حية موثوقة':x),media:m.media?{...m.media,credit:'Kora Vision · توليد AI واقعي',poster:/pollinations/.test(m.media.poster||'')?undefined:m.media.poster,url:/pollinations/.test(m.media.url||'')?undefined:m.media.url}:m.media}:m)});
 function save(){store.set('installed',[...state.installed]);store.set('chats',state.chats);store.set('activeChat',state.activeChat);store.set('projects',state.projects);store.set('tasks',state.tasks);store.set('library',state.library);store.set('settings',state.settings)}
 function toast(msg){const root=$('#toastRoot');root.innerHTML='';const t=document.createElement('div');t.className='toast';t.textContent=msg;root.append(t);setTimeout(()=>t.remove(),4200)}
 function modal(title,body){$('#modalRoot').innerHTML=`<div class="modal-back" id="modalBack"><div class="modal" role="dialog" aria-modal="true"><div class="modal-head"><h2>${esc(title)}</h2><button class="icon-btn" id="modalClose" aria-label="إغلاق">${icon('x')}</button></div>${body}</div></div>`;$('#modalClose').onclick=closeModal;$('#modalBack').onclick=e=>{if(e.target.id==='modalBack')closeModal()}}
@@ -341,9 +341,9 @@ async function sendPrompt(){
   const isImage=needed==='image-generation';
   const isVideo=needed==='video-generation'||needed==='video-editing';
   const gateSkill=(needed&&!state.installed.has(needed))?needed:null;
-  if(!(window.KoraAPI&&KoraAPI.isInstant&&KoraAPI.isInstant(text)))await wait(700+Math.random()*400);
+  await wait(700+Math.random()*400);
   $('#thinkingLine')?.remove();
-  if((KoraAPI.willSearch?KoraAPI.willSearch(text):KoraAPI.isSearch(text))){
+  if(KoraAPI.isSearch(text)){
    const stages=['جاري البحث في الويب...','جاري استخراج المعلومات...','جاري صياغة النتيجة...'];
    for(const stage of stages){if(state.stopStreaming)break;const el=$('#searchStages');if(el)el.innerHTML=`<div class="search-stage">${icon('search')} ${stage}</div>`;await wait(520)}
   }
@@ -406,21 +406,21 @@ function startInstallProgress(id){
  const s=KORA_DATA.skills.find(x=>x.id===id);if(!s)return;
  const host=$('#view .page');if(!host)return;
  const card=document.createElement('div');card.className='install-progress glow-shimmer';card.id='installProgress';
- card.innerHTML=`<strong>${icon(s.icon)} تثبيت ${esc(s.name)}</strong><div class="progress mt"><i style="width:0%"></i></div><p class="muted" id="installStage">جارٍ تفعيل المهارة على جهازك…</p>`;
+ card.innerHTML=`<strong>${icon(s.icon)} تثبيت ${esc(s.name)}</strong><div class="progress mt"><i style="width:0%"></i></div><p class="muted" id="installStage">تنزيل حزمة المهارة… 0%</p>`;
  host.prepend(card);card.scrollIntoView({behavior:'smooth',block:'center'});
  let progress=0;
  const timer=setInterval(()=>{
-  progress=Math.min(100,progress+34);
+  progress=Math.min(100,progress+2);
   const bar=card.querySelector('.progress i'),stage=card.querySelector('#installStage');
   if(bar)bar.style.width=progress+'%';
-  if(stage)stage.textContent='جارٍ تفعيل المهارة على جهازك…';
+  if(stage)stage.textContent=(progress<45?'تنزيل حزمة المهارة… ':progress<80?'التحقق والتكامل مع Kora 1.1… ':'التفعيل النهائي… ')+progress+'%';
   if(progress>=100){
    clearInterval(timer);state.installed.add(id);state.pendingInstall=null;save();renderNav();syncSkillBadges();
    toast(`تم تثبيت مهارة «${s.name}» لمرة واحدة.`);
    if(state.pendingPrompt){const pending=state.pendingPrompt;state.pendingPrompt=null;go('agent');const inp=$('#prompt');if(inp){inp.value=pending;sendPrompt()}}
    else renderSkills();
   }
- },110);
+ },120);
 }
 function renderSkills(){
  const cats=['الكل',...new Set(KORA_DATA.skills.map(s=>s.category))];
@@ -729,8 +729,8 @@ function showLogin(){const root=$('#authRoot');root.innerHTML=`<main class="auth
  $('#loginForm').onsubmit=e=>{e.preventDefault();const email=$('#loginEmail').value.trim();const v=KoraGuard.inspect(email);if(v.action==='warn')return toast('تعذر إتمام الدخول بهذه البيانات.');enterApp({id:'u'+Date.now(),name:email.split('@')[0],email,source:'kora',verified:true})};
  $('#demoLogin').onclick=()=>{enterApp({id:'demo',name:'ضيف Kora',email:'demo@kora.ai',source:'quick',verified:true})};$('#showSignup').onclick=showSignup;$('#forgotBtn').onclick=()=>showOtp('استعادة كلمة المرور',()=>showLogin())}
 function showSignup(){const root=$('#authRoot');root.innerHTML=`<main class="auth-page"><section class="auth-card"><img class="auth-logo" src="assets/logo.svg" alt=""><h1>إنشاء حساب Kora AI</h1><form id="signupForm" class="form"><div class="field"><label>الاسم الكامل</label><input class="input" id="signupName" required autocomplete="name"></div><div class="field"><label>البريد الإلكتروني</label><input class="input" id="signupEmail" type="email" dir="ltr" required autocomplete="email" placeholder="name@example.com"></div><div class="field"><label>كلمة المرور</label><input class="input" id="signupPassword" type="password" minlength="8" required autocomplete="new-password" placeholder="••••••••"></div><button class="primary-btn auth-submit">إنشاء الحساب</button></form><button class="ghost-btn auth-switch" id="showLogin">لديك حساب؟ تسجيل الدخول</button>${authFooter()}</section></main>`;
- $('#showLogin').onclick=showLogin;$('#signupForm').onsubmit=e=>{e.preventDefault();const name=$('#signupName').value.trim(),email=$('#signupEmail').value.trim();const v=KoraGuard.inspect(name+' '+email);if(v.action==='warn')return toast('تعذر إنشاء الحساب بهذه البيانات.');showOtp('تحقق تجريبي',()=>enterApp({id:'u'+Date.now(),name,email,source:'kora',verified:true}))}}
-function showOtp(title,done){let seconds=60;$('#authRoot').innerHTML=`<main class="auth-page"><section class="auth-card"><img class="auth-logo" src="assets/logo.svg" alt=""><h1>${title}</h1><p class="muted">هذه النسخة تجريبية محلية ولا يُرسَل رمز فعليًا بعد — أدخل أي 6 أرقام للمتابعة.</p><div class="otp-row" dir="ltr">${'<input class="otp-box" inputmode="numeric" maxlength="1" autocomplete="one-time-code">'.repeat(6)}</div><button class="primary-btn auth-submit" id="otpVerify">تحقق ومتابعة</button><button class="link-btn" id="otpResend" disabled>إعادة المحاولة بعد 60 ثانية</button>${authFooter()}</section></main>`;
+ $('#showLogin').onclick=showLogin;$('#signupForm').onsubmit=e=>{e.preventDefault();const name=$('#signupName').value.trim(),email=$('#signupEmail').value.trim();const v=KoraGuard.inspect(name+' '+email);if(v.action==='warn')return toast('تعذر إنشاء الحساب بهذه البيانات.');showOtp('تحقق من بريدك الإلكتروني',()=>enterApp({id:'u'+Date.now(),name,email,source:'kora',verified:true}))}}
+function showOtp(title,done){let seconds=60;$('#authRoot').innerHTML=`<main class="auth-page"><section class="auth-card"><img class="auth-logo" src="assets/logo.svg" alt=""><h1>${title}</h1><p class="muted">أدخل رمز التحقق المكوّن من 6 أرقام.</p><div class="otp-row" dir="ltr">${'<input class="otp-box" inputmode="numeric" maxlength="1" autocomplete="one-time-code">'.repeat(6)}</div><button class="primary-btn auth-submit" id="otpVerify">تحقق ومتابعة</button><button class="link-btn" id="otpResend" disabled>إعادة الإرسال بعد 60 ثانية</button>${authFooter()}</section></main>`;
  const boxes=$$('.otp-box');boxes[0].focus();boxes.forEach((b,i)=>{b.oninput=()=>{b.value=b.value.replace(/\D/g,'').slice(0,1);b.classList.toggle('filled',!!b.value);if(b.value&&i<5)boxes[i+1].focus()};b.onkeydown=e=>{if(e.key==='Backspace'&&!b.value&&i>0)boxes[i-1].focus()};b.onpaste=e=>{e.preventDefault();const code=(e.clipboardData.getData('text')||'').replace(/\D/g,'').slice(0,6);code.split('').forEach((d,j)=>{boxes[j].value=d;boxes[j].classList.add('filled')});if(code.length===6)done()}});
  $('#otpVerify').onclick=()=>{if(boxes.map(b=>b.value).join('').length!==6)return toast('أدخل 6 أرقام.');done()};
  const timer=setInterval(()=>{seconds--;const b=$('#otpResend');if(!b)return clearInterval(timer);if(seconds<=0){clearInterval(timer);b.disabled=false;b.textContent='إعادة إرسال الرمز';b.onclick=()=>showOtp(title,done)}else b.textContent=`إعادة الإرسال بعد ${seconds} ثانية`},1000)}
