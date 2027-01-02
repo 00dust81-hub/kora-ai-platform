@@ -16,7 +16,7 @@ const buckets=new Map<string,number[]>();
 function rateLimited(req:Request){const ip=(req.headers.get("x-forwarded-for")||"unknown").split(",")[0].trim();const now=Date.now();const list=(buckets.get(ip)||[]).filter(t=>now-t<60000);list.push(now);buckets.set(ip,list);return list.length>30}
 const SYSTEM="أنت Kora 1.1، وكيل ذكاء اصطناعي من منصة Kora AI، وهذه هويتك الوحيدة. لا تذكر أي مزود أو نموذج أو شركة أخرى بوصفها هويتك أو من طوّرك. أجب بلغة المستخدم وحدها: العربية الفصيحة الواضحة افتراضيًا، والإنجليزية الكاملة إن كتب بها أو طلبها. نفّذ كل أجزاء الطلب المركّب بالترتيب وبأمثلة واقعية عند طلبها، دون قوالب معلبة ودون تكرار. اختم بجملة مكتملة. استخدم Markdown عند الحاجة.";
 type Msg={role:string;content:string};
-type Engine={id:string;name:string;url:string;keyEnv:string;modelEnv:string;model:string;kind?:"openai"|"anthropic"|"free";headers?:Record<string,string>};
+type Engine={id:string;name:string;url:string;keyEnv:string;modelEnv:string;model:string;kind?:"openai"|"anthropic"|"free"|"free2";headers?:Record<string,string>};
 // 16 providers, tried in order; first success wins, failure/timeout -> next automatically.
 const ENGINES:Engine[]=[
 {id:"engine-1",name:"OpenRouter",url:"https://openrouter.ai/api/v1/chat/completions",keyEnv:"OPENROUTER_API_KEY",modelEnv:"OPENROUTER_MODEL",model:"openrouter/auto",headers:{"HTTP-Referer":"https://00dust81-hub.github.io/kora-ai-platform/","X-Title":"Kora AI"}},
@@ -34,8 +34,9 @@ const ENGINES:Engine[]=[
 {id:"engine-13",name:"xAI Grok",url:"https://api.x.ai/v1/chat/completions",keyEnv:"XAI_API_KEY",modelEnv:"XAI_MODEL",model:"grok-3-mini"},
 {id:"engine-14",name:"Perplexity",url:"https://api.perplexity.ai/chat/completions",keyEnv:"PERPLEXITY_API_KEY",modelEnv:"PERPLEXITY_MODEL",model:"sonar"},
 {id:"engine-15",name:"Hugging Face",url:"https://router.huggingface.co/v1/chat/completions",keyEnv:"HUGGINGFACE_API_KEY",modelEnv:"HUGGINGFACE_MODEL",model:"meta-llama/Llama-3.3-70B-Instruct"},
-{id:"engine-16",name:"Free fallback (no key)",url:"https://text.pollinations.ai/",keyEnv:"",modelEnv:"FREE_MODEL",model:"openai",kind:"free"}];
-function configured(e:Engine){return e.kind==="free"||!!Deno.env.get(e.keyEnv)||(e.id==="engine-15"&&!!Deno.env.get("HF_TOKEN"))}
+{id:"engine-16",name:"Free fallback (no key)",url:"https://text.pollinations.ai/",keyEnv:"",modelEnv:"FREE_MODEL",model:"openai-fast",kind:"free"},
+{id:"engine-17",name:"Free fallback 2 (no key)",url:"https://api.llm7.io/v1/chat/completions",keyEnv:"",modelEnv:"FREE2_MODEL",model:"gpt-oss:20b",kind:"free2"}];
+function configured(e:Engine){return e.kind==="free"||e.kind==="free2"||!!Deno.env.get(e.keyEnv)||(e.id==="engine-15"&&!!Deno.env.get("HF_TOKEN"))}
 function keyOf(e:Engine){return Deno.env.get(e.keyEnv)||(e.id==="engine-15"?Deno.env.get("HF_TOKEN"):undefined)}
 async function fetchT(url:string,init:RequestInit,ms:number){const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);try{return await fetch(url,{...init,signal:c.signal})}finally{clearTimeout(t)}}
 function cleanText(t:string){return t.replace(/free limit reached[^\n]*/gi,"").trim()}
@@ -50,13 +51,14 @@ async function callEngine(e:Engine,messages:Msg[],temperature:number,maxTokens:n
   if(!text)throw new Error(`${e.id} empty`);return text;
  }
  if(e.kind==="free"){
-  const r=await fetchT(e.url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model,max_tokens:maxTokens,messages})},35000);
+  const r=await fetchT(e.url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model,max_tokens:maxTokens,messages})},15000);
   if(!r.ok)throw new Error(`${e.id} ${r.status}`);
   const text=cleanText(await r.text());
   if(!text||/rate limit|too many requests|get unlimited/i.test(text))throw new Error(`${e.id} limited`);
   return text;
  }
- const r=await fetchT(e.url,{method:"POST",headers:{"Content-Type":"application/json",Authorization:`Bearer ${keyOf(e)}`,...(e.headers||{})},body:JSON.stringify({model,temperature,max_tokens:maxTokens,messages})},20000);
+ const auth=e.kind==="free2"?{}:{Authorization:`Bearer ${keyOf(e)}`};
+ const r=await fetchT(e.url,{method:"POST",headers:{"Content-Type":"application/json",...auth,...(e.headers||{})},body:JSON.stringify({model,temperature,max_tokens:maxTokens,messages})},e.kind==="free2"?15000:20000);
  if(!r.ok)throw new Error(`${e.id} ${r.status}`);
  const d=await r.json();const text=d?.choices?.[0]?.message?.content;
  if(!text||typeof text!=="string")throw new Error(`${e.id} empty`);return text;
@@ -66,7 +68,7 @@ async function chat(payload:any){
  const history:Msg[]=Array.isArray(payload?.context?.history)?payload.context.history.slice(-8).filter((m:any)=>m&&typeof m.content==="string").map((m:any)=>({role:m.role==="assistant"?"assistant":"user",content:String(m.content).slice(0,4000)})):[];
  const messages:Msg[]=[{role:"system",content:SYSTEM},...history,{role:"user",content:prompt}];
  const temperature=typeof payload?.temperature==="number"?Math.min(1.5,Math.max(0,payload.temperature)):0.6;
- const maxTokens=typeof payload?.max_tokens==="number"?Math.min(4000,Math.max(64,payload.max_tokens)):2400;
+ const maxTokens=typeof payload?.max_tokens==="number"?Math.min(4000,Math.max(64,payload.max_tokens)):800;
  // optional order override by engine id only (never keys from client)
  let order=ENGINES.filter(configured);
  const wanted=Array.isArray(payload?.providerOrder)?payload.providerOrder:[];

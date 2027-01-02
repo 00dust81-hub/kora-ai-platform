@@ -20,13 +20,20 @@ async function qDel(id){try{const d=await db();d.transaction('queue','readwrite'
 function route(text){
  if(deep)return 2;
  if(/(مشروع|موقع|تطبيق|منصة|دراسة شاملة|خطة (كاملة|طويلة|مشروع)|عدة ملفات)/.test(text)&&/(اعمل|ابن|صمم|أنشئ|انشئ|كامل|شامل)/.test(text))return 3;
- if(text.length>140||/(اشرح|حلل|قارن|برمج|كود|رياضيات|احسب|معادلة|ابحث|أحدث|اخبار|أخبار|سعر|لماذا|كيف يعمل|بعمق|بحث)/.test(text)||/[0-9]+\s*[+\-*/^=]/.test(text))return 2;
+ if(text.length>260||/(قارن|برمج|كود|معادلة|بعمق|بحث حي|ابحث في الإنترنت)/.test(text))return 2;
  return 1;
 }
 async function liveContext(text,signal){
- if(!/(أحدث|اخبار|أخبار|سعر|اليوم|بحث|من هو|ما هو)/.test(text))return'';
- try{const r=await fetch('https://ar.wikipedia.org/w/api.php?action=query&list=search&format=json&origin=*&srlimit=3&srsearch='+encodeURIComponent(text),{signal});const d=await r.json();
-  return (d.query?.search||[]).map(x=>x.title+': '+x.snippet.replace(/<[^>]+>/g,'')).join('\n')}catch{return''}
+ if(!/(أحدث|اخبار|أخبار|سعر اليوم|ابحث|بحث حي)/.test(text))return'';
+ const c=linkedSignal(signal,900);
+ try{const r=await fetch('https://ar.wikipedia.org/w/api.php?action=query&list=search&format=json&origin=*&srlimit=3&srsearch='+encodeURIComponent(text),{signal:c.signal});const d=await r.json();
+  return (d.query?.search||[]).map(x=>x.title+': '+x.snippet.replace(/<[^>]+>/g,'')).join('\n')}catch{return''}finally{c.done()}
+}
+function linkedSignal(parent,ms){
+ const c=new AbortController();const t=setTimeout(()=>c.abort('attempt-timeout'),ms);
+ const onAbort=()=>c.abort(parent?.reason||'user');
+ if(parent){if(parent.aborted)onAbort();else parent.addEventListener('abort',onAbort,{once:true})}
+ return{signal:c.signal,done:()=>{clearTimeout(t);parent?.removeEventListener?.('abort',onAbort)}};
 }
 function stripLeaks(t){
  /* remove leaked UI component/icon names outside code fences */
@@ -68,21 +75,69 @@ async function serverCall(kind,payload,signal){
 }
 function instantGreeting(text){
  const t=text.trim().replace(/[.!؟?،,]/g,'').replace(/\s+/g,' ');
- if(/^(مرحبا|مرحباً|هلا|أهلا|اهلا|السلام عليكم|صباح الخير|مساء الخير)$/.test(t))return 'مرحباً! كيف أقدر أساعدك اليوم؟';
- if(/^(مرحبا|مرحباً|هلا|أهلا|اهلا)? ?(كيفك|كيكف|كيف حالك)( كويس)?$/.test(t)||t==='كيكف كويس')return 'أنا بخير، شكراً لسؤالك. كيفك أنت؟';
+ if(/^(مرحبا|مرحباً|هلا|أهلا|اهلا|السلام عليكم|صباح الخير|مساء الخير|هاي|سلام)$/.test(t))return 'مرحباً! كيف أقدر أساعدك اليوم؟';
+ if(/^(مرحبا|مرحباً|هلا|أهلا|اهلا)? ?(كيفك|كيكف|كيف حالك|شو أخبارك|شو اخبارك)( كويس)?$/.test(t)||t==='كيكف كويس')return 'أنا بخير، شكراً لسؤالك. كيفك أنت؟';
+ if(/^(شكرا|شكراً|يسلمو|تمام|كويس|ممتاز)$/.test(t))return 'العفو! أي شيء ثاني أقدر أساعدك فيه؟';
+ if(/^(من أنت|من انت|مين أنت|مين انت|شو اسمك|ما اسمك)$/.test(t))return 'أنا Kora، مساعدك الذكي. اسألني أي شيء.';
+ if(/(كم الساعة|شو الساعة|ما الوقت)/.test(t))return 'الساعة الآن '+new Date().toLocaleTimeString('ar',{hour:'numeric',minute:'2-digit'})+'.';
+ if(/(شو تاريخ اليوم|ما تاريخ اليوم|كم تاريخ اليوم)/.test(t))return 'اليوم '+new Date().toLocaleDateString('ar',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+'.';
+ const m=t.replace(/^(كم|احسب|شو ناتج|ما ناتج)\s*/,'').replace(/×/g,'*').replace(/÷/g,'/').replace(/ضرب/g,'*').replace(/زائد/g,'+').replace(/ناقص/g,'-').replace(/على/g,'/');
+ if(/^[0-9+\-*/(). ]+$/.test(m)&&/[0-9]/.test(m)&&/[+\-*/]/.test(m)){
+  try{const v=Function('"use strict";return('+m+')')();if(Number.isFinite(v))return 'الناتج: '+(Math.round(v*1e10)/1e10)+'.'}catch{}
+ }
  return '';
 }
+/* Fast reply chain: server (keyed engines if configured) -> direct free engine
+   from the user's own network -> second free engine -> one direct retry.
+   The shared server free quota can exhaust; the direct routes use the
+   visitor's own network quota, so a reply still arrives. */
+async function attemptServer(prompt,maxTokens,signal){
+ const c=linkedSignal(signal,6000);
+ try{const d=await serverCall('chat',{prompt,max_tokens:maxTokens,temperature:0.4},c.signal);
+  if(!d.text||/free limit|rate limit/i.test(d.text))throw new Error('empty/limited');return d.text}
+ finally{c.done()}
+}
+async function attemptDirect(prompt,maxTokens,signal){
+ const c=linkedSignal(signal,14000);
+ try{const r=await fetch('https://text.pollinations.ai/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'openai-fast',max_tokens:maxTokens,messages:[{role:'system',content:'أنت Kora. أجب بالعربية النقية فقط، باختصار ووضوح، دون ذكر أي مزود.'},{role:'user',content:prompt}]}),signal:c.signal});
+  const text=(await r.text()).trim();
+  if(!r.ok||!text||/free limit|rate limit|too many requests|get unlimited/i.test(text))throw new Error('direct '+r.status);
+  return text}
+ finally{c.done()}
+}
+async function attemptSecond(prompt,maxTokens,signal){
+ const c=linkedSignal(signal,12000);
+ try{const r=await fetch('https://api.llm7.io/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'gpt-oss:20b',max_tokens:maxTokens,messages:[{role:'system',content:'أنت Kora. أجب بالعربية النقية فقط، باختصار ووضوح، دون ذكر أي مزود.'},{role:'user',content:prompt}]}),signal:c.signal});
+  const d=await r.json().catch(()=>({}));const text=d?.choices?.[0]?.message?.content;
+  if(!r.ok||!text)throw new Error('second '+r.status);return text}
+ finally{c.done()}
+}
+async function chatChain(prompt,maxTokens,signal){
+ const cacheKey='koraAns:'+prompt.slice(0,300);
+ try{const hit=JSON.parse(localStorage.getItem(cacheKey)||'null');if(hit&&Date.now()-hit.t<86400000)return hit.v}catch{}
+ const routes=[attemptServer,attemptDirect,attemptSecond,attemptDirect];let last;
+ for(let i=0;i<routes.length;i++){
+  if(signal?.aborted)throw signal.reason||new Error('aborted');
+  try{const text=await routes[i](prompt,maxTokens,signal);
+   try{localStorage.setItem(cacheKey,JSON.stringify({t:Date.now(),v:text}))}catch{}
+   return text}
+  catch(e){last=e;console.error('[Kora] route '+(i+1)+' failed:',e);
+   if(signal?.aborted)throw e;
+   if(i===2)await new Promise(r=>setTimeout(r,1200));}
+ }
+ throw last||new Error('all routes failed');
+}
 async function serverChat(text,tier,signal){
- const greeting=tier===1?instantGreeting(text):'';
- if(greeting){await new Promise(r=>setTimeout(r,250));return greeting}
+ const greeting=instantGreeting(text);
+ if(greeting)return greeting;
  const ctx=tier===2?await liveContext(text,signal):'';
  const extra=[prefs.instructions?'تعليمات المستخدم: '+prefs.instructions:'',prefs.memory?'ذاكرة المستخدم: '+prefs.memory:''].filter(Boolean).join('\n');
- const base='أنت Kora. أجب بالعربية النقية فقط بنفس لهجة المستخدم، ممنوع خلط الإنجليزية في الشرح (الكود والمصطلحات التقنية فقط بالإنجليزية). لا تكرر، لا قوالب، لا تذكر اسم أي مزود أو محرك، ولا تذكر أسماء مكونات واجهة أو أيقونات برمجية بالإنجليزية أبدًا. افهم اللهجة الشامية والأخطاء الإملائية: «كيكف كويس» تعني كيفك، كويس؟ ورد عليها كتحية طبيعية.';
- const instruction=tier===1?base+' رد طبيعي مختصر جدًا.':tier===2?base+' أجب بدقة وعمق منظم مع أمثلة، واذكر المصدر إن وُجد في السياق.':base+' نفذ المشروع كاملًا بخطوات ونتائج عملية مفصلة.';
+ const base='أنت Kora. أجب بالعربية النقية بنفس لهجة المستخدم، افهم أخطاءه الإملائية، لا تكرر ولا تذكر أي مزود أو محرك.';
+ const instruction=tier===1?base+' رد مختصر مباشر.':tier===2?base+' أجب بدقة منظمة مع مثال عند الحاجة.':base+' نفذ المشروع بخطوات عملية مفصلة.';
  const prompt=instruction+(extra?'\n'+extra:'')+(ctx?'\nسياق بحث حي:\n'+ctx:'')+'\nطلب المستخدم: '+text;
- const d=await serverCall('chat',{prompt},signal);
- if(!d.text){const e=new Error(d.error||'empty response');console.error('[Kora] Empty API response:',d);throw e}
- return cleanAnswer(d.text,text);
+ const maxTokens=tier===1?350:tier===2?800:1600;
+ const text2=await chatChain(prompt,maxTokens,signal);
+ return cleanAnswer(text2,text);
 }
 /* markdown render: code, math, lists, headings */
 function highlight(code){
@@ -140,14 +195,14 @@ async function deliver(item,existingPending){
  document.querySelectorAll(`[data-queue-id="${CSS.escape(String(item.id))}"]`).forEach(e=>{if(e!==existingPending)e.remove()});
  const pending=existingPending||addTyping(item.tier);pending.dataset.queueId=item.id;
  const ctrl=new AbortController();activeAbort=ctrl;setSendState(true);
- const timer=setTimeout(()=>ctrl.abort('timeout'),15000);
+ const timer=setTimeout(()=>ctrl.abort('timeout'),45000);
  try{
   const answer=await serverChat(item.text,item.tier,ctrl.signal);
   clearTimeout(timer);pending.remove();
   /* progressive reveal */
   const div=addMsg('ai','',labels[item.tier]);const body=div.querySelector('.body');
-  const words=answer.split(/(\s+)/);let shown='';
-  for(let i=0;i<words.length;i+=14){shown+=words.slice(i,i+14).join('');body.innerHTML=renderRich(shown);await new Promise(r=>setTimeout(r,16))}
+  if(answer.length>700){const words=answer.split(/(\s+)/);let shown='';
+   for(let i=0;i<words.length;i+=60){shown+=words.slice(i,i+60).join('');body.innerHTML=renderRich(shown);await new Promise(r=>setTimeout(r,10))}}
   body.innerHTML=renderRich(answer);hydrateRich(div);
   div.querySelector('.copy').onclick=()=>navigator.clipboard.writeText(answer).then(()=>toast('تم النسخ'));
   record('ai',answer);await qDel(item.id);prefs.usage.msg++;save();return answer;
@@ -162,7 +217,7 @@ async function deliver(item,existingPending){
    return null;
   }
   await qDel(item.id);
-  pending.innerHTML=`<div class="meta">${labels[item.tier]}</div><p>${stopped?'أوقفت التوليد.':timed?'طوّل الرد أكثر من 15 ثانية، فأوقفت المحاولة.':'تعذر الحصول على رد الآن. تحقق من الاتصال وحاول مجددًا.'}</p><div class="msg-actions"><button class="chipbtn retry">${icon('retry')}إعادة المحاولة</button></div>`;
+  pending.innerHTML=`<div class="meta">${labels[item.tier]}</div><p>${stopped?'أوقفت التوليد.':timed?'طوّل الرد كثيرًا، فأوقفت المحاولة.':'تعذر الحصول على رد الآن. تحقق من الاتصال وحاول مجددًا.'}</p><div class="msg-actions"><button class="chipbtn retry">${icon('retry')}إعادة المحاولة</button></div>`;
   pending.querySelector('.retry').onclick=()=>{pending.remove();const it={id:Date.now()+'-'+Math.random(),text:item.text,tier:item.tier};qAdd(it);deliver(it)};
   return null;
  }finally{if(activeAbort===ctrl){activeAbort=null;setSendState(false)}}
@@ -323,10 +378,10 @@ const dict={'قطة':'a cute cat','كلب':'a dog','مدينة':'a city','بحر
 async function enhancePrompt(ar){
  if(!/[\u0600-\u06FF]/.test(ar))return ar+', ultra detailed, photorealistic, cinematic lighting';
  try{
-  const ctrl=new AbortController();const t=setTimeout(()=>ctrl.abort(),12000);
-  const d=await serverCall('chat',{prompt:'Translate this Arabic image description into one short detailed English image generation prompt. Reply with the English prompt only, no explanation: '+ar},ctrl.signal);
+  const ctrl=new AbortController();const t=setTimeout(()=>ctrl.abort(),9000);
+  const raw=await chatChain('Translate this Arabic image description into one short detailed English image generation prompt. Reply with the English prompt only, no explanation: '+ar,80,ctrl.signal);
   clearTimeout(t);
-  const en=(d.text||'').replace(/["\n]/g,' ').trim();
+  const en=(raw||'').replace(/["\n]/g,' ').trim();
   if(en&&/[A-Za-z]{10,}/.test(en)&&!/[\u0600-\u06FF]/.test(en))return en+', ultra detailed, photorealistic, cinematic lighting, no text, no watermark';
  }catch{}
  let en=ar;for(const [k,v] of Object.entries(dict))en=en.split(k).join(v);
@@ -350,8 +405,7 @@ $('#imageForm').onsubmit=async e=>{
 /* greeting, health, PWA */
 function greet(){const h=new Date().getHours();$('#greeting').textContent=(h<12?'صباح الخير':h<18?'نهارك سعيد':'مساء الخير')+(prefs.name?' '+prefs.name:'')+'، أنا Kora'}
 greet();
-fetch(SERVER,{method:'POST',headers:{'Content-Type':'application/json'},body:'{"kind":"health"}'}).catch(e=>console.error('[Kora] Health check failed:',e));
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
 $('#installBtn').onclick=async()=>{if(deferredInstall){deferredInstall.prompt()}else toast('من قائمة المتصفح اختر: تثبيت التطبيق / إضافة للشاشة الرئيسية')};
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js?v=4');
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js?v=5');
 renderChats();renderJobs();renderGallery();
