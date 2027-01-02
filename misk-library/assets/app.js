@@ -10,4 +10,5 @@ document.querySelectorAll('.filters button').forEach(btn=>btn.onclick=()=>{docum
 const modal=document.querySelector('.modal');
 document.querySelectorAll('[data-work]').forEach(c=>c.onclick=()=>{if(!modal)return;modal.querySelector('img').src=c.querySelector('img').src;modal.querySelector('h3').textContent=c.dataset.work;modal.querySelector('p').textContent=c.dataset.desc;modal.querySelector('a').href=wa('مرحبًا مكتبة مسك، أريد طلب عمل مشابه: '+c.dataset.work);modal.classList.add('open')});
 if(modal)modal.onclick=e=>{if(e.target==modal)modal.classList.remove('open')};
+const _sl=[...document.querySelectorAll('.slide')],_dots=[...document.querySelectorAll('.slidebar i')];let _si=0;function _show(n){_sl.forEach((s,i)=>s.classList.toggle('on',i===n));_dots.forEach((d,i)=>d.classList.toggle('on',i===n))}if(_sl.length){_show(0);setInterval(()=>{_si=(_si+1)%_sl.length;_show(_si)},1000)}
 const form=document.querySelector('#quote');if(form)form.onsubmit=e=>{e.preventDefault();const f=new FormData(form);location.href=wa(`طلب طباعة جديد – مكتبة مسك\nالاسم: ${f.get('name')}\nالنوع: ${f.get('type')}\nالكمية: ${f.get('qty')}\nالمقاس/ملاحظات: ${f.get('notes')}`)};
