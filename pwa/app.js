@@ -73,7 +73,7 @@ async function serverCall(kind,payload,signal){
  try{r=await fetch(SERVER,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind,payload}),signal})}
  catch(e){console.error('[Kora] API request failed:',e);throw e}
  const d=await r.json().catch(()=>({}));
- if(!r.ok){const e=new Error(d.error||('HTTP '+r.status));console.error('[Kora] API error:',e,d);throw e}
+ if(!r.ok){const e=new Error(d.error||d.message||('HTTP '+r.status));e.status=r.status;console.error('[Kora] API error:',e,d);throw e}
  return d;
 }
 function instantGreeting(text){
@@ -94,9 +94,18 @@ function instantGreeting(text){
    from the user's own network -> second free engine -> one direct retry.
    The shared server free quota can exhaust; the direct routes use the
    visitor's own network quota, so a reply still arrives. */
+/* Automatic agent link: the platform sends every message straight to the
+   Kora agent on the server; the agent reads it, answers it itself, and the
+   answer is handed back to the client. No manual step, no sender employee.
+   The live server still answers on 'chat' (agent kind returns 501 until the
+   new server version is deployed), so a 501 converts instantly to 'chat'
+   on the same server link and the client still gets the agent's answer. */
 async function attemptServer(prompt,maxTokens,signal){
  const c=linkedSignal(signal,10000);
- try{const d=await serverCall('chat',{prompt,max_tokens:maxTokens,temperature:0.4},c.signal);
+ try{
+  let d;
+  try{d=await serverCall('agent',{prompt,max_tokens:maxTokens,temperature:0.4},c.signal)}
+  catch(e){if(e.status!==501)throw e;d=await serverCall('chat',{prompt,max_tokens:maxTokens,temperature:0.4},c.signal)}
   if(!d.text||/free limit|rate limit/i.test(d.text))throw new Error('empty/limited');return d.text}
  finally{c.done()}
 }
@@ -425,7 +434,7 @@ $('#installBtn').onclick=async()=>{if(deferredInstall){deferredInstall.prompt()}
 if('serviceWorker'in navigator){
  let reloaded=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloaded||sessionStorage.koraSwReloaded)return;reloaded=true;sessionStorage.koraSwReloaded='1';location.reload()});
- navigator.serviceWorker.register('sw.js?v=6',{updateViaCache:'none'}).then(r=>r.update()).catch(e=>console.error('[Kora] SW',e));
+ navigator.serviceWorker.register('sw.js?v=7',{updateViaCache:'none'}).then(r=>r.update()).catch(e=>console.error('[Kora] SW',e));
 }
 if(navigator.onLine)setTimeout(()=>flushQueue(),800);
 renderChats();renderJobs();renderGallery();

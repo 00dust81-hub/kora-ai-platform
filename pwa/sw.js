@@ -1,4 +1,4 @@
-const C='kora-pwa-v6';
+const C='kora-pwa-v7';
 self.addEventListener('install',e=>{self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
  /* Purge every older cache so a phone can never stay on a stale build. */
