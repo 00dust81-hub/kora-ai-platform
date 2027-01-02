@@ -72,10 +72,9 @@ async function chat(payload:any){
  let order=ENGINES.filter(configured);
  const wanted=Array.isArray(payload?.providerOrder)?payload.providerOrder:[];
  if(wanted.length){const rank=(e:Engine)=>{const i=wanted.indexOf(e.id);return i<0?999:i};order=[...order].sort((a,b)=>rank(a)-rank(b))}
- // RELAY: employee-1 (receiver) hands the message to the agents instantly;
- // every configured agent races in parallel (staggered 0/250/600ms so a fast
- // keyed engine is not drowned), first real answer wins; employee-2
- // (deliverer) returns it immediately. No sequential waiting on a dead engine.
+ // ONE SENDER EMPLOYEE ONLY: the server receives the message, answers it
+ // (configured engines race internally, first real answer wins), and the
+ // single sender employee sends that answer to the client immediately.
  const t0=performance.now();
  const tried=order.map(e=>e.id);
  const attempt=(e:Engine,delay:number)=>new Promise<any>((resolve,reject)=>{
@@ -83,7 +82,7 @@ async function chat(payload:any){
    try{const text=cleanText(await callEngine(e,messages,temperature,maxTokens));
     if(!text)throw new Error(`${e.id} empty`);
     resolve({ok:true,text,provider:"Kora 1.1",live:true,engine:e.id,tried,
-     relay:{receiver:"employee-1",agents:tried.length,deliverer:"employee-2",
+     sender:{employee:"one-sender",agents:tried.length,
       agentMs:Math.round(performance.now()-t0),totalMs:Math.round(performance.now()-t0)}});
    }catch(err){reject(err)}
   },delay);
@@ -172,7 +171,7 @@ function health(){
   providersTotal:16,providersWithKeys:withKeys,providers,
   imageConfigured:true,imageKeyConfigured:!!process.env.STABILITY_API_KEY,imageEngines:2+(process.env.STABILITY_API_KEY?1:0)+((process.env.CLOUDFLARE_ACCOUNT_ID&&process.env.CLOUDFLARE_API_TOKEN)?1:0)+((process.env.HUGGINGFACE_API_KEY||process.env.HF_TOKEN)?1:0)+(process.env.POLLINATIONS_API_KEY?1:0),
   voiceConfigured:!!(process.env.ELEVENLABS_API_KEY&&process.env.ELEVENLABS_VOICE_ID),
-  kinds:["health","ping","relay","chat","image","voice"],relay:{receiver:"employee-1",deliverer:"employee-2",mode:"parallel-race-first-answer-wins"}};
+  kinds:["health","ping","send","relay","chat","image","voice"],sender:{employee:"one-sender",mode:"receive-answer-send"}};
 }
 export default async function handler(req){
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors(req)});
@@ -186,11 +185,11 @@ export default async function handler(req){
   const body=await req.json().catch(()=>({}));
   const kind=body?.kind||"chat";const payload=body?.payload||body||{};
   if(kind==="health")return json(req,health());
-  if(kind==="ping")return json(req,{ok:true,pong:true,relay:"employee-1 -> employee-2",serverMs:0});
-  if(kind==="relay"||kind==="chat")return json(req,await chat({...payload,providerOrder:body?.providerOrder||payload?.providerOrder}));
+  if(kind==="ping")return json(req,{ok:true,pong:true,sender:"one-sender",serverMs:0});
+  if(kind==="send"||kind==="relay"||kind==="chat")return json(req,await chat({...payload,providerOrder:body?.providerOrder||payload?.providerOrder}));
   if(kind==="image")return json(req,await image(payload));
   if(kind==="voice")return json(req,await voice(payload));
-  return json(req,{ok:false,message:"501 unknown kind; use health|ping|relay|chat|image|voice"},501);
+  return json(req,{ok:false,message:"501 unknown kind; use health|ping|send|chat|image|voice"},501);
  }catch(e){const m=String((e as Error)?.message||e);const status=m.startsWith("IMAGE_RATE_LIMIT")?429:m.startsWith("503")?503:502;return json(req,{ok:false,code:m.split(":")[0],message:m},status)}
 }
 
