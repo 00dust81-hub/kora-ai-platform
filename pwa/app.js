@@ -2,10 +2,13 @@ const SERVER='https://zstuswkvrkceyagjhccl.supabase.co/functions/v1/kora-proxy';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const icon=n=>`<svg class="ic"><use href="#i-${n}"/></svg>`;
 let deep=false,deferredInstall=null,currentChat=localStorage.koraPwaChat||'c'+Date.now(),activeAbort=null,studioSeg='explore';
-let chats=JSON.parse(localStorage.koraPwaChats||'[]'),images=JSON.parse(localStorage.koraPwaImages||'[]'),jobs=JSON.parse(localStorage.koraPwaJobs||'[]');
-let prefs=JSON.parse(localStorage.koraPrefs||'{}');
+const safeParse=(v,f)=>{try{const x=JSON.parse(v||'null');return x??f}catch{return f}};
+let chats=safeParse(localStorage.koraPwaChats,[]),images=safeParse(localStorage.koraPwaImages,[]),jobs=safeParse(localStorage.koraPwaJobs,[]);
+if(!Array.isArray(chats))chats=[];if(!Array.isArray(images))images=[];if(!Array.isArray(jobs))jobs=[];
+let prefs=safeParse(localStorage.koraPrefs,{});if(!prefs||typeof prefs!=='object')prefs={};
 prefs=Object.assign({theme:'dark',lang:'ar',font:1,name:'',email:'',instructions:'',memory:'',notify:false,voiceRate:1,usage:{msg:0,img:0,job:0}},prefs);
-const save=()=>{localStorage.koraPwaChats=JSON.stringify(chats.slice(0,50));localStorage.koraPwaImages=JSON.stringify(images.slice(0,30));localStorage.koraPwaJobs=JSON.stringify(jobs.slice(0,20));localStorage.koraPwaChat=currentChat;localStorage.koraPrefs=JSON.stringify(prefs)};
+const save=()=>{try{localStorage.koraPwaChats=JSON.stringify(chats.slice(0,50));localStorage.koraPwaJobs=JSON.stringify(jobs.slice(0,20));localStorage.koraPwaChat=currentChat;localStorage.koraPrefs=JSON.stringify(prefs)}catch(e){console.error('[Kora] save failed',e)}
+ try{localStorage.koraPwaImages=JSON.stringify(images.slice(0,12))}catch{try{images=images.slice(0,4);localStorage.koraPwaImages=JSON.stringify(images)}catch{}}};
 function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(e._t);e._t=setTimeout(()=>e.style.display='none',3400)}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 /* theme */
@@ -92,13 +95,13 @@ function instantGreeting(text){
    The shared server free quota can exhaust; the direct routes use the
    visitor's own network quota, so a reply still arrives. */
 async function attemptServer(prompt,maxTokens,signal){
- const c=linkedSignal(signal,6000);
+ const c=linkedSignal(signal,10000);
  try{const d=await serverCall('chat',{prompt,max_tokens:maxTokens,temperature:0.4},c.signal);
   if(!d.text||/free limit|rate limit/i.test(d.text))throw new Error('empty/limited');return d.text}
  finally{c.done()}
 }
 async function attemptDirect(prompt,maxTokens,signal){
- const c=linkedSignal(signal,14000);
+ const c=linkedSignal(signal,10000);
  try{const r=await fetch('https://text.pollinations.ai/',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'openai-fast',max_tokens:maxTokens,messages:[{role:'system',content:'أنت Kora. أجب بالعربية النقية فقط، باختصار ووضوح، دون ذكر أي مزود.'},{role:'user',content:prompt}]}),signal:c.signal});
   const text=(await r.text()).trim();
   if(!r.ok||!text||/free limit|rate limit|too many requests|get unlimited/i.test(text))throw new Error('direct '+r.status);
@@ -106,7 +109,7 @@ async function attemptDirect(prompt,maxTokens,signal){
  finally{c.done()}
 }
 async function attemptSecond(prompt,maxTokens,signal){
- const c=linkedSignal(signal,12000);
+ const c=linkedSignal(signal,9000);
  try{const r=await fetch('https://api.llm7.io/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'gpt-oss:20b',max_tokens:maxTokens,messages:[{role:'system',content:'أنت Kora. أجب بالعربية النقية فقط، باختصار ووضوح، دون ذكر أي مزود.'},{role:'user',content:prompt}]}),signal:c.signal});
   const d=await r.json().catch(()=>({}));const text=d?.choices?.[0]?.message?.content;
   if(!r.ok||!text)throw new Error('second '+r.status);return text}
@@ -115,17 +118,29 @@ async function attemptSecond(prompt,maxTokens,signal){
 async function chatChain(prompt,maxTokens,signal){
  const cacheKey='koraAns:'+prompt.slice(0,300);
  try{const hit=JSON.parse(localStorage.getItem(cacheKey)||'null');if(hit&&Date.now()-hit.t<86400000)return hit.v}catch{}
- const routes=[attemptServer,attemptDirect,attemptSecond,attemptDirect];let last;
- for(let i=0;i<routes.length;i++){
-  if(signal?.aborted)throw signal.reason||new Error('aborted');
-  try{const text=await routes[i](prompt,maxTokens,signal);
-   try{localStorage.setItem(cacheKey,JSON.stringify({t:Date.now(),v:text}))}catch{}
-   return text}
-  catch(e){last=e;console.error('[Kora] route '+(i+1)+' failed:',e);
-   if(signal?.aborted)throw e;
-   if(i===2)await new Promise(r=>setTimeout(r,1200));}
- }
- throw last||new Error('all routes failed');
+ /* Parallel staggered race: a slow/dead route can no longer block the reply
+    for 30-45s on a phone. First real answer wins, the rest are aborted. */
+ const race=new AbortController();
+ const onAbort=()=>race.abort(signal?.reason||'user');
+ if(signal){if(signal.aborted)onAbort();else signal.addEventListener('abort',onAbort,{once:true})}
+ const delayed=(ms,fn)=>new Promise((resolve,reject)=>{
+  const t=setTimeout(()=>{fn(prompt,maxTokens,race.signal).then(resolve,reject)},ms);
+  race.signal.addEventListener('abort',()=>{clearTimeout(t);reject(race.signal.reason||new Error('aborted'))},{once:true});
+ });
+ try{
+  const text=await Promise.any([
+   attemptServer(prompt,maxTokens,race.signal),
+   delayed(800,attemptDirect),
+   delayed(1800,attemptSecond),
+   delayed(3500,attemptServer)
+  ]);
+  try{localStorage.setItem(cacheKey,JSON.stringify({t:Date.now(),v:text}))}catch{}
+  return text;
+ }catch(e){
+  if(signal?.aborted)throw signal.reason||e;
+  console.error('[Kora] all chat routes failed:',e);
+  throw e;
+ }finally{race.abort('done');signal?.removeEventListener?.('abort',onAbort)}
 }
 async function serverChat(text,tier,signal){
  const greeting=instantGreeting(text);
@@ -195,7 +210,7 @@ async function deliver(item,existingPending){
  document.querySelectorAll(`[data-queue-id="${CSS.escape(String(item.id))}"]`).forEach(e=>{if(e!==existingPending)e.remove()});
  const pending=existingPending||addTyping(item.tier);pending.dataset.queueId=item.id;
  const ctrl=new AbortController();activeAbort=ctrl;setSendState(true);
- const timer=setTimeout(()=>ctrl.abort('timeout'),45000);
+ const timer=setTimeout(()=>ctrl.abort('timeout'),20000);
  try{
   const answer=await serverChat(item.text,item.tier,ctrl.signal);
   clearTimeout(timer);pending.remove();
@@ -277,7 +292,7 @@ $('#pluginsBtn').onclick=()=>{switchView('more');openSettings()};
 $$('#plusMenu input[type=file]').forEach(i=>i.onchange=()=>{if(i.files[0]){$('#plusMenu').classList.add('hidden');toast('تم إرفاق: '+i.files[0].name);$('#input').value='حلل هذا الملف واشرح أهم ما فيه: '+i.files[0].name;$('#input').focus()}});
 $('#startJob').onclick=()=>{const v=$('#jobInput').value.trim();if(v){$('#jobInput').value='';startJob(v)}};
 /* drawer */
-function renderChats(){const q=($('#chatSearch').value||'');$('#chatList').innerHTML=chats.filter(c=>c.title.includes(q)).map(c=>`<div class="chatitem" data-id="${c.id}" dir="auto">${esc(c.title)}</div>`).join('')||'<p>لا دردشات بعد.</p>';
+function renderChats(){const q=($('#chatSearch').value||'');$('#chatList').innerHTML=chats.filter(c=>(c.title||'').includes(q)).map(c=>`<div class="chatitem" data-id="${c.id}" dir="auto">${esc(c.title||'محادثة')}</div>`).join('')||'<p>لا دردشات بعد.</p>';
  $$('.chatitem').forEach(e=>e.onclick=()=>{currentChat=e.dataset.id;$('#messages').innerHTML='';const c=chats.find(x=>x.id===currentChat);if(c?.msgs.length){c.msgs.forEach(m=>addMsg(m.role,m.text))}else{$('#welcome').style.display='block'}closeDrawer();switchView('home')})}
 $('#drawerBtn').onclick=()=>{$('#drawer').classList.add('open');$('#scrim').classList.add('on');renderChats()};
 const closeDrawer=()=>{$('#drawer').classList.remove('open');$('#scrim').classList.remove('on')};
@@ -407,5 +422,10 @@ function greet(){const h=new Date().getHours();$('#greeting').textContent=(h<12?
 greet();
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
 $('#installBtn').onclick=async()=>{if(deferredInstall){deferredInstall.prompt()}else toast('من قائمة المتصفح اختر: تثبيت التطبيق / إضافة للشاشة الرئيسية')};
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js?v=5');
+if('serviceWorker'in navigator){
+ let reloaded=false;
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloaded||sessionStorage.koraSwReloaded)return;reloaded=true;sessionStorage.koraSwReloaded='1';location.reload()});
+ navigator.serviceWorker.register('sw.js?v=6',{updateViaCache:'none'}).then(r=>r.update()).catch(e=>console.error('[Kora] SW',e));
+}
+if(navigator.onLine)setTimeout(()=>flushQueue(),800);
 renderChats();renderJobs();renderGallery();
