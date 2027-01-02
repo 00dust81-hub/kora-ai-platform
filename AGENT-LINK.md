@@ -1,7 +1,7 @@
 # Kora — ربط وكيل المنصة تلقائيًا
 
 ## رابط المنصة
-https://00dust81-hub.github.io/kora-ai-platform/pwa/?v=7
+https://00dust81-hub.github.io/kora-ai-platform/pwa/?v=8
 
 ## رابط الخادم
 `https://zstuswkvrkceyagjhccl.supabase.co/functions/v1/kora-proxy`

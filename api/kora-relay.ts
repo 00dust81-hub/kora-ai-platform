@@ -9,7 +9,7 @@ export const config={runtime:"edge"};
 // Image: STABILITY_API_KEY (+ free server-side fallback)  Voice: ELEVENLABS_API_KEY + ELEVENLABS_VOICE_ID
 // Optional: ALLOWED_ORIGIN, REQUIRE_AUTH=true, KORA_SERVER_TOKEN (shared bearer for non-browser clients)
 const allowedOrigin=process.env.ALLOWED_ORIGIN||"https://00dust81-hub.github.io";
-function cors(req:Request){const o=req.headers.get("origin")||"";const ok=o===allowedOrigin||o.startsWith("http://localhost")||o.startsWith("http://127.0.0.1");return{"Access-Control-Allow-Origin":ok?o:allowedOrigin,"Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"GET, POST, OPTIONS","Vary":"Origin"}}
+function cors(req:Request){return{"Access-Control-Allow-Origin":"*","Access-Control-Allow-Headers":"authorization, x-client-info, apikey, content-type","Access-Control-Allow-Methods":"GET, POST, OPTIONS","Vary":"Origin"}}
 function json(req:Request,body:unknown,status=200){return Response.json(body,{status,headers:cors(req)})}
 const buckets=new Map<string,number[]>();
 function rateLimited(req:Request){const ip=(req.headers.get("x-forwarded-for")||"unknown").split(",")[0].trim();const now=Date.now();const list=(buckets.get(ip)||[]).filter(t=>now-t<60000);list.push(now);buckets.set(ip,list);return list.length>30}
@@ -63,7 +63,8 @@ async function callEngine(e:Engine,messages:Msg[],temperature:number,maxTokens:n
  if(!text||typeof text!=="string")throw new Error(`${e.id} empty`);return text;
 }
 async function chat(payload:any){
- const prompt=String(payload?.prompt||"").slice(0,8000);
+ const lastUser=Array.isArray(payload?.messages)?[...payload.messages].reverse().find((m:any)=>m?.role==="user")?.content:"";
+ const prompt=String(payload?.prompt||payload?.message||payload?.input||payload?.text||lastUser||"").slice(0,8000);
  const history:Msg[]=Array.isArray(payload?.context?.history)?payload.context.history.slice(-8).filter((m:any)=>m&&typeof m.content==="string").map((m:any)=>({role:m.role==="assistant"?"assistant":"user",content:String(m.content).slice(0,4000)})):[];
  const messages:Msg[]=[{role:"system",content:SYSTEM},...history,{role:"user",content:prompt}];
  const temperature=typeof payload?.temperature==="number"?Math.min(1.5,Math.max(0,payload.temperature)):0.6;
@@ -82,7 +83,7 @@ async function chat(payload:any){
   setTimeout(async()=>{
    try{const text=cleanText(await callEngine(e,messages,temperature,maxTokens));
     if(!text)throw new Error(`${e.id} empty`);
-    resolve({ok:true,text,provider:"Kora 1.1",live:true,engine:e.id,tried,
+    resolve({ok:true,text,reply:text,message:text,choices:[{message:{role:"assistant",content:text}}],provider:"Kora 1.1",live:true,engine:e.id,tried,
      agent:{name:"kora-agent",mode:"replies-to-all",engines:tried.length,
       agentMs:Math.round(performance.now()-t0),totalMs:Math.round(performance.now()-t0)}});
    }catch(err){reject(err)}
@@ -172,19 +173,19 @@ function health(){
   providersTotal:16,providersWithKeys:withKeys,providers,
   imageConfigured:true,imageKeyConfigured:!!process.env.STABILITY_API_KEY,imageEngines:2+(process.env.STABILITY_API_KEY?1:0)+((process.env.CLOUDFLARE_ACCOUNT_ID&&process.env.CLOUDFLARE_API_TOKEN)?1:0)+((process.env.HUGGINGFACE_API_KEY||process.env.HF_TOKEN)?1:0)+(process.env.POLLINATIONS_API_KEY?1:0),
   voiceConfigured:!!(process.env.ELEVENLABS_API_KEY&&process.env.ELEVENLABS_VOICE_ID),
-  kinds:["health","ping","agent","chat","image","voice"],agent:{name:"kora-agent",mode:"replies-to-all"}};
+  kinds:["health","ping","agent","chat","image","voice"],directApi:{method:"POST",body:{message:"رسالة العميل"},also:["GET ?message=...","POST {messages:[...]}"],auth:"none"},agent:{name:"kora-agent",mode:"replies-to-all"}};
 }
 export default async function handler(req){
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors(req)});
- if(req.method==="GET")return json(req,health());
+ if(req.method==="GET"){const u=new URL(req.url);const message=u.searchParams.get("message")||u.searchParams.get("prompt")||u.searchParams.get("q")||"";if(!message)return json(req,health());if(rateLimited(req))return json(req,{ok:false,message:"429 rate limit"},429);try{return json(req,await chat({message,max_tokens:Number(u.searchParams.get("max_tokens"))||350}))}catch(e){return json(req,{ok:false,message:String((e as Error)?.message||e)},502)}}
  if(req.method!=="POST")return json(req,{ok:false,message:"POST only"},405);
  if(rateLimited(req))return json(req,{ok:false,message:"429 rate limit"},429);
  const token=process.env.KORA_SERVER_TOKEN;
  if(process.env.REQUIRE_AUTH==="true"&&!(req.headers.get("authorization")||"").startsWith("Bearer "))return json(req,{ok:false,message:"401 auth required"},401);
  if(token&&(req.headers.get("authorization")||"")!==`Bearer ${token}`&&req.headers.get("origin")!==allowedOrigin)return json(req,{ok:false,message:"401 bad server token"},401);
  try{
-  const body=await req.json().catch(()=>({}));
-  const kind=body?.kind||"chat";const payload=body?.payload||body||{};
+  const raw=await req.text().catch(()=>"");let body:any={};try{body=JSON.parse(raw||"{}")}catch{body={message:raw}}
+  const kind=body?.kind||"agent";const payload={...(body?.payload||{}),...body,prompt:body?.payload?.prompt||body?.prompt||body?.message||body?.input||body?.text};
   if(kind==="health")return json(req,health());
   if(kind==="ping")return json(req,{ok:true,pong:true,agent:"kora-agent",serverMs:0});
   if(kind==="agent"||kind==="chat"||kind==="send"||kind==="relay")return json(req,await chat({...payload,providerOrder:body?.providerOrder||payload?.providerOrder}));

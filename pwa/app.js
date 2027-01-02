@@ -103,10 +103,13 @@ function instantGreeting(text){
 async function attemptServer(prompt,maxTokens,signal){
  const c=linkedSignal(signal,10000);
  try{
-  let d;
-  try{d=await serverCall('agent',{prompt,max_tokens:maxTokens,temperature:0.4},c.signal)}
-  catch(e){if(e.status!==501)throw e;d=await serverCall('chat',{prompt,max_tokens:maxTokens,temperature:0.4},c.signal)}
-  if(!d.text||/free limit|rate limit/i.test(d.text))throw new Error('empty/limited');return d.text}
+  /* Direct API entry: one POST, no login, no client key. The compatibility
+     fields make the same body work on the live server and the new server. */
+  const r=await fetch(SERVER,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'chat',message:prompt,payload:{prompt,max_tokens:maxTokens,temperature:0.4}}),signal:c.signal});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(d.message||('HTTP '+r.status));
+  const text=d.text||d.reply||d.message;
+  if(!text||/free limit|rate limit/i.test(text))throw new Error('empty/limited');return text}
  finally{c.done()}
 }
 async function attemptDirect(prompt,maxTokens,signal){
@@ -434,7 +437,7 @@ $('#installBtn').onclick=async()=>{if(deferredInstall){deferredInstall.prompt()}
 if('serviceWorker'in navigator){
  let reloaded=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloaded||sessionStorage.koraSwReloaded)return;reloaded=true;sessionStorage.koraSwReloaded='1';location.reload()});
- navigator.serviceWorker.register('sw.js?v=7',{updateViaCache:'none'}).then(r=>r.update()).catch(e=>console.error('[Kora] SW',e));
+ navigator.serviceWorker.register('sw.js?v=8',{updateViaCache:'none'}).then(r=>r.update()).catch(e=>console.error('[Kora] SW',e));
 }
 if(navigator.onLine)setTimeout(()=>flushQueue(),800);
 renderChats();renderJobs();renderGallery();
