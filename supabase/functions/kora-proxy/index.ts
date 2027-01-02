@@ -14,7 +14,7 @@ function cors(req:Request){const o=req.headers.get("origin")||"";const ok=o===al
 function json(req:Request,body:unknown,status=200){return Response.json(body,{status,headers:cors(req)})}
 const buckets=new Map<string,number[]>();
 function rateLimited(req:Request){const ip=(req.headers.get("x-forwarded-for")||"unknown").split(",")[0].trim();const now=Date.now();const list=(buckets.get(ip)||[]).filter(t=>now-t<60000);list.push(now);buckets.set(ip,list);return list.length>30}
-const SYSTEM="أنت Kora 1.1، وكيل ذكاء اصطناعي من منصة Kora AI، وهذه هويتك الوحيدة. لا تذكر أي مزود أو نموذج أو شركة أخرى بوصفها هويتك أو من طوّرك. أجب بلغة المستخدم وحدها: العربية الفصيحة الواضحة افتراضيًا، والإنجليزية الكاملة إن كتب بها أو طلبها. نفّذ كل أجزاء الطلب المركّب بالترتيب وبأمثلة واقعية عند طلبها، دون قوالب معلبة ودون تكرار. اختم بجملة مكتملة. استخدم Markdown عند الحاجة.";
+const SYSTEM="أنت وكيل Kora نفسه، وأنت ترد على الكل بنفسك: كل رسالة توصلك من أي عميل تقرأها وتجاوب عليها مباشرة وترجع جوابك له فورًا، بلا موظف إرسال وبلا وسيط وبلا انتظار. افهم اللهجة والأخطاء الإملائية. أنت Kora 1.1، وكيل ذكاء اصطناعي من منصة Kora AI، وهذه هويتك الوحيدة. لا تذكر أي مزود أو نموذج أو شركة أخرى بوصفها هويتك أو من طوّرك. أجب بلغة المستخدم وحدها: العربية الفصيحة الواضحة افتراضيًا، والإنجليزية الكاملة إن كتب بها أو طلبها. نفّذ كل أجزاء الطلب المركّب بالترتيب وبأمثلة واقعية عند طلبها، دون قوالب معلبة ودون تكرار. اختم بجملة مكتملة. استخدم Markdown عند الحاجة.";
 type Msg={role:string;content:string};
 type Engine={id:string;name:string;url:string;keyEnv:string;modelEnv:string;model:string;kind?:"openai"|"anthropic"|"free"|"free2";headers?:Record<string,string>};
 // 16 providers, tried in order; first success wins, failure/timeout -> next automatically.
@@ -73,9 +73,10 @@ async function chat(payload:any){
  let order=ENGINES.filter(configured);
  const wanted=Array.isArray(payload?.providerOrder)?payload.providerOrder:[];
  if(wanted.length){const rank=(e:Engine)=>{const i=wanted.indexOf(e.id);return i<0?999:i};order=[...order].sort((a,b)=>rank(a)-rank(b))}
- // ONE SENDER EMPLOYEE ONLY: the server receives the message, answers it
- // (configured engines race internally, first real answer wins), and the
- // single sender employee sends that answer to the client immediately.
+ // THE AGENT ITSELF REPLIES TO EVERYONE: no sender employee, no middleman.
+ // The Kora agent receives each client's message, answers it directly
+ // (configured engines race internally, first real answer wins) and returns
+ // its own answer to that client immediately.
  const t0=performance.now();
  const tried=order.map(e=>e.id);
  const attempt=(e:Engine,delay:number)=>new Promise<any>((resolve,reject)=>{
@@ -83,7 +84,7 @@ async function chat(payload:any){
    try{const text=cleanText(await callEngine(e,messages,temperature,maxTokens));
     if(!text)throw new Error(`${e.id} empty`);
     resolve({ok:true,text,provider:"Kora 1.1",live:true,engine:e.id,tried,
-     sender:{employee:"one-sender",agents:tried.length,
+     agent:{name:"kora-agent",mode:"replies-to-all",engines:tried.length,
       agentMs:Math.round(performance.now()-t0),totalMs:Math.round(performance.now()-t0)}});
    }catch(err){reject(err)}
   },delay);
@@ -172,7 +173,7 @@ function health(){
   providersTotal:16,providersWithKeys:withKeys,providers,
   imageConfigured:true,imageKeyConfigured:!!Deno.env.get("STABILITY_API_KEY"),imageEngines:2+(Deno.env.get("STABILITY_API_KEY")?1:0)+((Deno.env.get("CLOUDFLARE_ACCOUNT_ID")&&Deno.env.get("CLOUDFLARE_API_TOKEN"))?1:0)+((Deno.env.get("HUGGINGFACE_API_KEY")||Deno.env.get("HF_TOKEN"))?1:0)+(Deno.env.get("POLLINATIONS_API_KEY")?1:0),
   voiceConfigured:!!(Deno.env.get("ELEVENLABS_API_KEY")&&Deno.env.get("ELEVENLABS_VOICE_ID")),
-  kinds:["health","ping","send","relay","chat","image","voice"],sender:{employee:"one-sender",mode:"receive-answer-send"}};
+  kinds:["health","ping","agent","chat","image","voice"],agent:{name:"kora-agent",mode:"replies-to-all"}};
 }
 Deno.serve(async req=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors(req)});
@@ -186,10 +187,10 @@ Deno.serve(async req=>{
   const body=await req.json().catch(()=>({}));
   const kind=body?.kind||"chat";const payload=body?.payload||body||{};
   if(kind==="health")return json(req,health());
-  if(kind==="ping")return json(req,{ok:true,pong:true,sender:"one-sender",serverMs:0});
-  if(kind==="send"||kind==="relay"||kind==="chat")return json(req,await chat({...payload,providerOrder:body?.providerOrder||payload?.providerOrder}));
+  if(kind==="ping")return json(req,{ok:true,pong:true,agent:"kora-agent",serverMs:0});
+  if(kind==="agent"||kind==="chat"||kind==="send"||kind==="relay")return json(req,await chat({...payload,providerOrder:body?.providerOrder||payload?.providerOrder}));
   if(kind==="image")return json(req,await image(payload));
   if(kind==="voice")return json(req,await voice(payload));
-  return json(req,{ok:false,message:"501 unknown kind; use health|ping|send|chat|image|voice"},501);
+  return json(req,{ok:false,message:"501 unknown kind; use health|ping|agent|chat|image|voice"},501);
  }catch(e){const m=String((e as Error)?.message||e);const status=m.startsWith("IMAGE_RATE_LIMIT")?429:m.startsWith("503")?503:502;return json(req,{ok:false,code:m.split(":")[0],message:m},status)}
 });
