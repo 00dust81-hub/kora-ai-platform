@@ -73,14 +73,25 @@ async function chat(payload:any){
  let order=ENGINES.filter(configured);
  const wanted=Array.isArray(payload?.providerOrder)?payload.providerOrder:[];
  if(wanted.length){const rank=(e:Engine)=>{const i=wanted.indexOf(e.id);return i<0?999:i};order=[...order].sort((a,b)=>rank(a)-rank(b))}
- const tried:string[]=[];let last="all engines failed";
- for(const e of order){
-  tried.push(e.id);
-  try{const text=cleanText(await callEngine(e,messages,temperature,maxTokens));
-   if(text)return{ok:true,text,provider:"Kora 1.1",live:true,engine:e.id,tried};
-  }catch(err){last=String((err as Error)?.message||err)}
- }
- throw new Error(`502 ${last}`);
+ // RELAY: employee-1 (receiver) hands the message to the agents instantly;
+ // every configured agent races in parallel (staggered 0/250/600ms so a fast
+ // keyed engine is not drowned), first real answer wins; employee-2
+ // (deliverer) returns it immediately. No sequential waiting on a dead engine.
+ const t0=performance.now();
+ const tried=order.map(e=>e.id);
+ const attempt=(e:Engine,delay:number)=>new Promise<any>((resolve,reject)=>{
+  setTimeout(async()=>{
+   try{const text=cleanText(await callEngine(e,messages,temperature,maxTokens));
+    if(!text)throw new Error(`${e.id} empty`);
+    resolve({ok:true,text,provider:"Kora 1.1",live:true,engine:e.id,tried,
+     relay:{receiver:"employee-1",agents:tried.length,deliverer:"employee-2",
+      agentMs:Math.round(performance.now()-t0),totalMs:Math.round(performance.now()-t0)}});
+   }catch(err){reject(err)}
+  },delay);
+ });
+ try{return await Promise.any(order.map((e,i)=>attempt(e,i===0?0:i===1?250:600)))}
+ catch(e){const last=(e as AggregateError)?.errors?.map((x:any)=>String(x?.message||x)).join(" | ")||"all engines failed";
+  throw new Error(`502 ${last}`)}
 }
 function toBase64(buf:ArrayBuffer){const b=new Uint8Array(buf);let s="";for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode(...b.subarray(i,i+32768));return btoa(s)}
 const sleepMs=(ms:number)=>new Promise(r=>setTimeout(r,ms));
@@ -162,7 +173,7 @@ function health(){
   providersTotal:16,providersWithKeys:withKeys,providers,
   imageConfigured:true,imageKeyConfigured:!!Deno.env.get("STABILITY_API_KEY"),imageEngines:2+(Deno.env.get("STABILITY_API_KEY")?1:0)+((Deno.env.get("CLOUDFLARE_ACCOUNT_ID")&&Deno.env.get("CLOUDFLARE_API_TOKEN"))?1:0)+((Deno.env.get("HUGGINGFACE_API_KEY")||Deno.env.get("HF_TOKEN"))?1:0)+(Deno.env.get("POLLINATIONS_API_KEY")?1:0),
   voiceConfigured:!!(Deno.env.get("ELEVENLABS_API_KEY")&&Deno.env.get("ELEVENLABS_VOICE_ID")),
-  kinds:["health","chat","image","voice"]};
+  kinds:["health","ping","relay","chat","image","voice"],relay:{receiver:"employee-1",deliverer:"employee-2",mode:"parallel-race-first-answer-wins"}};
 }
 Deno.serve(async req=>{
  if(req.method==="OPTIONS")return new Response("ok",{headers:cors(req)});
@@ -176,9 +187,10 @@ Deno.serve(async req=>{
   const body=await req.json().catch(()=>({}));
   const kind=body?.kind||"chat";const payload=body?.payload||body||{};
   if(kind==="health")return json(req,health());
-  if(kind==="chat")return json(req,await chat({...payload,providerOrder:body?.providerOrder||payload?.providerOrder}));
+  if(kind==="ping")return json(req,{ok:true,pong:true,relay:"employee-1 -> employee-2",serverMs:0});
+  if(kind==="relay"||kind==="chat")return json(req,await chat({...payload,providerOrder:body?.providerOrder||payload?.providerOrder}));
   if(kind==="image")return json(req,await image(payload));
   if(kind==="voice")return json(req,await voice(payload));
-  return json(req,{ok:false,message:"501 unknown kind; use health|chat|image|voice"},501);
+  return json(req,{ok:false,message:"501 unknown kind; use health|ping|relay|chat|image|voice"},501);
  }catch(e){const m=String((e as Error)?.message||e);const status=m.startsWith("IMAGE_RATE_LIMIT")?429:m.startsWith("503")?503:502;return json(req,{ok:false,code:m.split(":")[0],message:m},status)}
 });
