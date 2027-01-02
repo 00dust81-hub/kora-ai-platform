@@ -1,4 +1,4 @@
-const SERVER='https://zstuswkvrkceyagjhccl.supabase.co/functions/v1/kora-proxy';
+const SERVER='https://wmwajhsezmpghnfkwatx.supabase.co/functions/v1/kora-proxy';
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const icon=n=>`<svg class="ic"><use href="#i-${n}"/></svg>`;
 let deep=false,deferredInstall=null,currentChat=localStorage.koraPwaChat||'c'+Date.now(),activeAbort=null,studioSeg='explore';
@@ -437,7 +437,7 @@ $('#installBtn').onclick=async()=>{if(deferredInstall){deferredInstall.prompt()}
 if('serviceWorker'in navigator){
  let reloaded=false;
  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloaded||sessionStorage.koraSwReloaded)return;reloaded=true;sessionStorage.koraSwReloaded='1';location.reload()});
- navigator.serviceWorker.register('sw.js?v=8',{updateViaCache:'none'}).then(r=>r.update()).catch(e=>console.error('[Kora] SW',e));
+ navigator.serviceWorker.register('sw.js?v=9',{updateViaCache:'none'}).then(r=>r.update()).catch(e=>console.error('[Kora] SW',e));
 }
 if(navigator.onLine)setTimeout(()=>flushQueue(),800);
 renderChats();renderJobs();renderGallery();

@@ -6,7 +6,7 @@
   function settings(){try{return JSON.parse(localStorage.getItem('kora-settings')||'{}')}catch{return{}}}
   function providerOrder(){const s=settings();return Array.isArray(s.providerOrder)&&s.providerOrder.length?s.providerOrder:['engine-1','engine-2','engine-3']}
   async function viaProxy(kind,payload){
-    const url=(settings().proxyUrl||'https://zstuswkvrkceyagjhccl.supabase.co/functions/v1/kora-proxy').trim();
+    const url=(settings().proxyUrl||'https://wmwajhsezmpghnfkwatx.supabase.co/functions/v1/kora-proxy').trim();
     if(!url) return null;
     const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind,payload,providerOrder:providerOrder()})});
     if(!res.ok) throw new Error('Kora server '+res.status);

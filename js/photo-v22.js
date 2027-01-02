@@ -99,7 +99,7 @@ function imageUrl(prompt,opts={}){
  const size=SIZES[opts.ratio]||[opts.width||1344,opts.height||768];
  const seed=numericSeed(opts.seed);
  const en=opts.english||englishPrompt(prompt,opts.style);
- return 'https://zstuswkvrkceyagjhccl.supabase.co/functions/v1/kora-proxy'; /* v21: one server link only */
+ return 'https://wmwajhsezmpghnfkwatx.supabase.co/functions/v1/kora-proxy'; /* v21: one server link only */
 }
 function loadImage(url,timeoutMs=90000){
  return new Promise((resolve,reject)=>{
@@ -125,7 +125,7 @@ async function serverImage(en,w,h,seed){
  const ctl=new AbortController();const timer=setTimeout(()=>ctl.abort(),150000);
  let r;
  try{
-  r=await fetch('https://zstuswkvrkceyagjhccl.supabase.co/functions/v1/kora-proxy',{method:'POST',headers:{'Content-Type':'application/json'},signal:ctl.signal,body:JSON.stringify({kind:'image',payload:{prompt:en,width:w,height:h,seed:numericSeed(seed),ratio:w===h?'1:1':(h>w?'9:16':'16:9')}})});
+  r=await fetch('https://wmwajhsezmpghnfkwatx.supabase.co/functions/v1/kora-proxy',{method:'POST',headers:{'Content-Type':'application/json'},signal:ctl.signal,body:JSON.stringify({kind:'image',payload:{prompt:en,width:w,height:h,seed:numericSeed(seed),ratio:w===h?'1:1':(h>w?'9:16':'16:9')}})});
  }catch(e){
   if(e&&e.name==='AbortError')throw new Error('انتهت مهلة توليد الصورة في الخادم بعد 150 ثانية.');
   throw new Error('تعذر الاتصال بخادم توليد الصور: '+((e&&e.message)||e));

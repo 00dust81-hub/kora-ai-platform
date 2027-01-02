@@ -2,7 +2,7 @@
    All AI providers live behind ONE server link (Supabase kora-proxy). */
 (function(){
 'use strict';
-const SERVER='https://zstuswkvrkceyagjhccl.supabase.co/functions/v1/kora-proxy';
+const SERVER='https://wmwajhsezmpghnfkwatx.supabase.co/functions/v1/kora-proxy';
 const DANGER=[/<script[\s>]/i,/union\s+select/i,/drop\s+table/i,/;\s*delete\s+from/i,/\.\.\/\.\.\//,/(api[_-]?key|secret|password)\s*[:=]\s*['"][^'"]{8,}/i];
 function inspect(text){
   const t=String(text||'');

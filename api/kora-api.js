@@ -1,4 +1,4 @@
-export const KORA_API_URL = 'https://zstuswkvrkceyagjhccl.supabase.co/functions/v1/kora-proxy';
+export const KORA_API_URL = 'https://wmwajhsezmpghnfkwatx.supabase.co/functions/v1/kora-proxy';
 
 export async function askKora(message, options = {}) {
   const response = await fetch(KORA_API_URL, {

@@ -11,7 +11,7 @@
   }
   /* الطبقة الأولى: الخادم الحي kora-proxy — مهلة 8 ثوانٍ */
   async function viaProxy(kind,payload){
-    const url='https://zstuswkvrkceyagjhccl.supabase.co/functions/v1/kora-proxy';
+    const url='https://wmwajhsezmpghnfkwatx.supabase.co/functions/v1/kora-proxy';
     if(!url) return null;
     const res=await fetchWithTimeout(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind,payload,providerOrder:providerOrder()})},45000);
     if(!res.ok) throw new Error('Kora server '+res.status);

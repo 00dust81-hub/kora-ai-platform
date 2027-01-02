@@ -130,7 +130,7 @@
     let proxy={configured:false,ok:null,message:'لا يوجد خادم حي مربوط بعد؛ الردود الحالية محاكاة/احتياطية محلية.'};
     try{
       const s=JSON.parse(localStorage.getItem('kora-settings')||'{}');
-      s.proxyUrl=s.proxyUrl||'https://zstuswkvrkceyagjhccl.supabase.co/functions/v1/kora-proxy';if(s.proxyUrl){proxy.configured=true;const started=performance.now();const r=await fetch(s.proxyUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'health',payload:{}})});proxy.ok=r.ok;proxy.message=r.ok?`الخادم يستجيب (${Math.round(performance.now()-started)}ms).`:`الخادم رد بخطأ ${r.status}.`;if(!r.ok)recordApiError(new Error('Health check '+r.status),'health')}
+      s.proxyUrl=s.proxyUrl||'https://wmwajhsezmpghnfkwatx.supabase.co/functions/v1/kora-proxy';if(s.proxyUrl){proxy.configured=true;const started=performance.now();const r=await fetch(s.proxyUrl,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind:'health',payload:{}})});proxy.ok=r.ok;proxy.message=r.ok?`الخادم يستجيب (${Math.round(performance.now()-started)}ms).`:`الخادم رد بخطأ ${r.status}.`;if(!r.ok)recordApiError(new Error('Health check '+r.status),'health')}
     }catch(e){proxy.ok=false;proxy.message=diagnose(e,'health').cause;recordApiError(e,'health')}
     return{online:navigator.onLine,storage,proxy,incidents:incidents().length,events:events().length,bans:Object.keys(bans()).length,checkedAt:now()};
   }

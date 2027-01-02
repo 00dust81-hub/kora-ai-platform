@@ -1,11 +1,11 @@
 # Kora Direct API
 
-Endpoint: `https://zstuswkvrkceyagjhccl.supabase.co/functions/v1/kora-proxy`
+Endpoint: `https://wmwajhsezmpghnfkwatx.supabase.co/functions/v1/kora-proxy`
 
 No login and no client API key.
 
 ```js
-const reply = await fetch('https://zstuswkvrkceyagjhccl.supabase.co/functions/v1/kora-proxy', {
+const reply = await fetch('https://wmwajhsezmpghnfkwatx.supabase.co/functions/v1/kora-proxy', {
   method: 'POST',
   headers: {'Content-Type': 'application/json'},
   body: JSON.stringify({message: 'مرحبًا'})

@@ -1,6 +1,6 @@
 // Kora AI — ONE server link for 16 AI providers (Supabase Edge Function: kora-proxy)
 // Deploy: supabase functions deploy kora-proxy --no-verify-jwt
-// Server URL: https://zstuswkvrkceyagjhccl.supabase.co/functions/v1/kora-proxy
+// Server URL: https://wmwajhsezmpghnfkwatx.supabase.co/functions/v1/kora-proxy
 // ALL keys are Supabase Edge Function SECRETS only. Never in GitHub/browser/chat.
 // Chat secrets (any subset; missing ones are skipped, next provider takes over):
 //  OPENROUTER_API_KEY GROQ_API_KEY MISTRAL_API_KEY DEEPSEEK_API_KEY OPENAI_API_KEY

@@ -31,7 +31,7 @@ let state={
  projects:store.get('projects',[{id:'p1',title:'إطلاق Kora AI 1.1',desc:'بناء المنصة وفحصها ونشرها.',progress:72,status:'قيد التنفيذ'}]),
  tasks:store.get('tasks',[{id:'t1',title:'ربط الخادم الحي',done:false},{id:'t2',title:'فحص الجوال والحاسوب',done:true},{id:'t3',title:'اختبار الاستوديوهات السبعة',done:false}]),
  library:store.get('library',[]),
- settings:store.get('settings',{proxyUrl:'https://zstuswkvrkceyagjhccl.supabase.co/functions/v1/kora-proxy',voiceRate:1,autoFallback:true}),
+ settings:store.get('settings',{proxyUrl:'https://wmwajhsezmpghnfkwatx.supabase.co/functions/v1/kora-proxy',voiceRate:1,autoFallback:true}),
  cloud:{running:true,window:'browser',z:5,log:['Kora Cloud OS جاهز.','تم تشغيل جلسة آمنة معزولة.']},
  attachments:[], sending:false, stopStreaming:false, pendingInstall:null
 };

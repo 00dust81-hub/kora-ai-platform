@@ -7,7 +7,7 @@
 - 57 مهارة وتكاملًا و7 استوديوهات ولابتوب سحابي مرئي.
 - محرك الواجهة معزول في `js/api-adapter.js`؛ الربط الحي يتم عبر خادم آمن ولا توضع مفاتيح في المتصفح.
 - v4: موظف دعم وصيانة يرصد عطل API ويشخّص ويجهز تقرير تصعيد لـ Muse (نسخ/رابط GitHub)، وموظف أمن سيبراني يفحص الرسائل ويحظر محليًا تلقائيًا عند الحقن/الإساءة مع سجل وفك حظر برمز مالك.
-- الربط الحي: انشر `supabase/functions/kora-proxy` كدالة Supabase باسم `kora-proxy`، وضع المفاتيح في أسرار الخادم فقط: `OPENROUTER_API_KEY` و`GROQ_API_KEY` و`MISTRAL_API_KEY` و`DEEPSEEK_API_KEY` للمحادثة مع بدائل تلقائية، و`STABILITY_API_KEY` للصور، و`ELEVENLABS_API_KEY` + `ELEVENLABS_VOICE_ID` للصوت. الواجهة مربوطة افتراضيًا بـ `https://zstuswkvrkceyagjhccl.supabase.co/functions/v1/kora-proxy` ويمكن تغييره من صفحة «الموظفون». لا مفاتيح في المتصفح أو GitHub.
+- الربط الحي: انشر `supabase/functions/kora-proxy` كدالة Supabase باسم `kora-proxy`، وضع المفاتيح في أسرار الخادم فقط: `OPENROUTER_API_KEY` و`GROQ_API_KEY` و`MISTRAL_API_KEY` و`DEEPSEEK_API_KEY` للمحادثة مع بدائل تلقائية، و`STABILITY_API_KEY` للصور، و`ELEVENLABS_API_KEY` + `ELEVENLABS_VOICE_ID` للصوت. الواجهة مربوطة افتراضيًا بـ `https://wmwajhsezmpghnfkwatx.supabase.co/functions/v1/kora-proxy` ويمكن تغييره من صفحة «الموظفون». لا مفاتيح في المتصفح أو GitHub.
 - حدود صريحة: الحظر الحالي محلي على الجهاز/المتصفح؛ الحظر الشامل للحساب/IP والاستدعاء التلقائي لـ Muse يحتاجان خادمًا وقاعدة بيانات وقناة إشعارات. الفيديو الحي يحتاج مزود فيديو منفصلًا.
 
 - v7: المعالجة الداخلية مخفية تمامًا عن المستخدم؛ Kora ترد طبيعيًا فقط، ومساحة الإدارة الداخلية للمالك فقط عبر #owner بعد دخوله.
@@ -22,7 +22,7 @@
 - v16: توليد داخلي فقط — فريق Kora يولّد كل صورة وفيديو من الصفر داخل المنصة ببذرة فريدة، لا مكتبات ولا وسائط جاهزة ولا جلب خارجي للوسائط، وعناصر المشهد نفسها تتحرك دون حركة كاميرا. منع تكرار الكلام مرتين في الردود، بحث ويب حقيقي متعدد المصادر (ذهب/عملات/طقس/موسوعة/أخبار حية مع روابط)، ووكلاء ينفذون المهام فعليًا مع فحص أمن وجودة وتسجيل حالة المهمة.
 
 ## Kora server — one link, 16 providers (v21)
-Server URL: https://zstuswkvrkceyagjhccl.supabase.co/functions/v1/kora-proxy
+Server URL: https://wmwajhsezmpghnfkwatx.supabase.co/functions/v1/kora-proxy
 POST {"kind":"health"} | {"kind":"chat","payload":{"prompt":"..."}} | {"kind":"image","payload":{"prompt":"..."}} | {"kind":"voice","payload":{"text":"..."}}
 Providers in fallback order: OpenRouter, Groq, Mistral AI, DeepSeek, OpenAI, Google Gemini,
 Anthropic Claude, Together AI, Cerebras, SambaNova, Fireworks AI, Cohere, xAI Grok,

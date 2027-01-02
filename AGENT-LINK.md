@@ -4,7 +4,7 @@
 https://00dust81-hub.github.io/kora-ai-platform/pwa/?v=8
 
 ## رابط الخادم
-`https://zstuswkvrkceyagjhccl.supabase.co/functions/v1/kora-proxy`
+`https://wmwajhsezmpghnfkwatx.supabase.co/functions/v1/kora-proxy`
 
 ## كيف يشتغل الربط
 1. العميل يكتب رسالته في المنصة ويضغط إرسال.
