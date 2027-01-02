@@ -1,4 +1,4 @@
-const SITE_CONFIG={whatsapp:"970595094659",facebook:"https://www.facebook.com/",instagram:"https://www.instagram.com/",address:"فلسطين",hours:"السبت – الخميس: 9 صباحًا – 8 مساءً"};
+const SITE_CONFIG={whatsapp:"972594470073",phone1:"00970567188189",phone2:"00972594470073",facebook:"https://www.facebook.com/",instagram:"https://www.instagram.com/",address:"مواصي خانيونس – شارع الرشيد، شمال مفترق النص بـ 50 متر، بجوار صيدلية الأقصى",hours:"السبت – الخميس: 9 صباحًا – 8 مساءً"};
 const wa=t=>`https://wa.me/${SITE_CONFIG.whatsapp}?text=${encodeURIComponent(t)}`;
 document.querySelectorAll('[data-wa]').forEach(a=>a.href=wa(a.dataset.wa));
 document.querySelectorAll('[data-fb]').forEach(a=>a.href=SITE_CONFIG.facebook);
