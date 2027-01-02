@@ -1,0 +1,31 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Kora AI — منصة الذكاء الاصطناعي</title><meta name="description" content="Kora AI: مساعد سريع، تفكير عميق وبحث حي، ومساعد استباقي للمشاريع."><meta name="theme-color" content="#000000"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="style.css?v=1"></head>
+<body>
+<header class="topbar"><button id="drawerBtn" class="iconbtn" aria-label="القائمة">☰</button><div class="brand"><span class="logo">◆</span><div><b>Kora AI</b><small id="serverState">جارٍ فحص الخادم…</small></div></div><button id="voiceBtn" class="iconbtn wave" aria-label="الوضع الصوتي الفوري">∿</button></header>
+
+<aside id="drawer" class="drawer"><div class="drawer-head"><b>الدردشات</b><button id="closeDrawer" class="iconbtn">×</button></div><input id="chatSearch" placeholder="ابحث في الدردشات"><div id="chatList"></div><div class="drawer-foot"><button id="settingsBtn">⚙ الإعدادات</button><button id="newChatBtn" class="primary">+ محادثة جديدة</button></div></aside><div id="scrim"></div>
+
+<main>
+<section id="view-home" class="view active">
+ <div id="welcome"><p id="greeting" class="greeting"></p><h1>ما الذي يدور في بالك اليوم؟</h1>
+ <div class="suggest"><button data-prompt="اشرح لي الذكاء الاصطناعي ببساطة مع مثال">✦ اشرح لي فكرة ببساطة</button><button data-prompt="ابحث عن أحدث أخبار التقنية اليوم ولخصها">◎ أحدث الأخبار والبحث الحي</button><button data-prompt="اعمل خطة مشروع كاملة لبناء تطبيق تعليمي">☁ مشروع كبير بالخلفية</button><button id="suggestImage">▣ أنشئ صورة جديدة</button></div></div>
+ <div id="messages" aria-live="polite"></div><div id="jobCard"></div>
+ <form id="composer"><button type="button" id="plusBtn" class="round">+</button><textarea id="input" rows="1" placeholder="اسأل Kora أي شيء…"></textarea><button type="button" id="micBtn" class="round" aria-label="ميكروفون">🎙</button><button id="sendBtn" class="round send" aria-label="إرسال">↑</button>
+ <div id="plusMenu" class="plusmenu hidden"><label>📷 الكاميرا<input type="file" accept="image/*" capture="environment" hidden></label><label>▣ الصور<input type="file" accept="image/*" hidden></label><label>▤ الملفات<input type="file" hidden></label><button type="button" id="pluginsBtn">⊞ المكونات الإضافية</button><button type="button" id="deepBtn">◉ فكّر بعمق أكبر</button></div></form>
+</section>
+
+<section id="view-proactive" class="view"><div class="proactive-hero"><div class="cloud">☁️<span>مرحباً!</span></div><h2>تعرّف على مساعدك الاستباقي</h2><p>فوّض المهام ليعمل عليها في الخلفية ويراسلك بالتحديثات لحظة بلحظة.</p><textarea id="jobInput" placeholder="مثال: اعمل دراسة شاملة وخطة مشروع لتطبيق تعليمي"></textarea><button id="startJob" class="primary big">فوّض المهمة</button><div id="jobs"></div></div></section>
+
+<section id="view-studio" class="view"><div class="segment"><button class="on" data-seg="explore">استكشاف</button><button data-seg="mine">صورك</button><button id="studioSearchBtn">⌕</button></div>
+<div class="cats"><button data-cat="شعار احترافي بسيط">🏷 شعارات</button><button data-cat="بطاقة تهنئة أنيقة">🎴 بطاقات</button><button data-cat="مشهد فانتازيا سينمائي">✨ فانتازيا</button><button data-cat="مدينة مستقبلية على البحر وقت الغروب">🌆 مدن</button></div>
+<div id="gallery" class="gallery"></div>
+<form id="imageForm"><input id="imagePrompt" placeholder="إنشاء صورة… صفها هنا"><button class="primary">إنشاء</button></form></section>
+
+<section id="view-more" class="view"><h2>المزيد والتطبيقات</h2><div class="apps">
+<button data-go="home">🏠 الرئيسية</button><button data-go="proactive">☁️ المساعد الاستباقي</button><button data-go="studio">🖼️ استوديو الصور</button><button id="themeBtn">◐ الوضع الفاتح / الداكن</button><button id="installBtn">⬇ تثبيت التطبيق</button><button id="moreSettings">⚙ الإعدادات</button></div>
+<div id="settings" class="hidden"><h3>الإعدادات</h3><input id="settingsSearch" placeholder="البحث في الإعدادات"><div id="settingsCards"></div></div></section>
+</main>
+
+<div id="voiceOverlay" class="voice hidden"><button id="closeVoice" class="iconbtn">×</button><div class="voice-orb">∿</div><p id="voiceText">اضغط وتكلم…</p><button id="voiceStart" class="primary big">ابدأ الكلام</button></div>
+<div id="toast"></div>
+<nav class="bottomnav"><button data-view="home" class="on">🏠<span>الرئيسية</span></button><button data-view="proactive">☁️<span>المساعد الاستباقي</span></button><button data-view="studio">🖼️<span>استوديو الصور</span></button><button data-view="more">⊞<span>المزيد</span></button></nav>
+<script src="app.js?v=1"></script></body></html>
