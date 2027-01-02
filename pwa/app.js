@@ -28,8 +28,21 @@ async function liveContext(text,signal){
  try{const r=await fetch('https://ar.wikipedia.org/w/api.php?action=query&list=search&format=json&origin=*&srlimit=3&srsearch='+encodeURIComponent(text),{signal});const d=await r.json();
   return (d.query?.search||[]).map(x=>x.title+': '+x.snippet.replace(/<[^>]+>/g,'')).join('\n')}catch{return''}
 }
+function stripLeaks(t){
+ /* remove leaked UI component/icon names outside code fences */
+ return String(t||'').split(/(```[\s\S]*?```)/g).map((seg,i)=>{
+  if(i%2)return seg;
+  return seg
+   .replace(/<\/?[A-Z][A-Za-z0-9]*(?:\s[^>]*)?\/?>/g,'')
+   .replace(/\b[A-Za-z][A-Za-z0-9]*Icons?\b/g,'')
+   .replace(/\b[A-Za-z]+[_-]icon\b/gi,'')
+   .replace(/[`\[\(]\s*[`\]\)]/g,'')
+   .replace(/[ \t]{2,}/g,' ')
+   .replace(/ +([،.!؟:؛])/g,'$1');
+ }).join('').replace(/\n{3,}/g,'\n\n');
+}
 function cleanAnswer(t,userText){
- t=String(t||'').replace(/نيموترون|Nemotron|NVIDIA|Pollinations|pollinations\.ai/gi,'Kora').trim();
+ t=stripLeaks(String(t||'')).replace(/نيموترون|Nemotron|NVIDIA|Pollinations|pollinations\.ai/gi,'Kora').trim();
  const arabicUser=/[\u0600-\u06FF]/.test(userText||'');
  const seen=new Set();
  t=t.split('\n').filter(l=>{
@@ -54,7 +67,7 @@ async function serverCall(kind,payload,signal){
 async function serverChat(text,tier,signal){
  const ctx=tier===2?await liveContext(text,signal):'';
  const extra=[prefs.instructions?'تعليمات المستخدم: '+prefs.instructions:'',prefs.memory?'ذاكرة المستخدم: '+prefs.memory:''].filter(Boolean).join('\n');
- const base='أنت Kora. أجب بالعربية النقية فقط بنفس لهجة المستخدم، ممنوع خلط الإنجليزية في الشرح (الكود والمصطلحات التقنية فقط بالإنجليزية). لا تكرر، لا قوالب، لا تذكر اسم أي مزود أو محرك. افهم اللهجة الشامية والأخطاء الإملائية: «كيكف كويس» تعني كيفك، كويس؟ ورد عليها كتحية طبيعية.';
+ const base='أنت Kora. أجب بالعربية النقية فقط بنفس لهجة المستخدم، ممنوع خلط الإنجليزية في الشرح (الكود والمصطلحات التقنية فقط بالإنجليزية). لا تكرر، لا قوالب، لا تذكر اسم أي مزود أو محرك، ولا تذكر أسماء مكونات واجهة أو أيقونات برمجية بالإنجليزية أبدًا. افهم اللهجة الشامية والأخطاء الإملائية: «كيكف كويس» تعني كيفك، كويس؟ ورد عليها كتحية طبيعية.';
  const instruction=tier===1?base+' رد طبيعي مختصر جدًا.':tier===2?base+' أجب بدقة وعمق منظم مع أمثلة، واذكر المصدر إن وُجد في السياق.':base+' نفذ المشروع كاملًا بخطوات ونتائج عملية مفصلة.';
  const prompt=instruction+(extra?'\n'+extra:'')+(ctx?'\nسياق بحث حي:\n'+ctx:'')+'\nطلب المستخدم: '+text;
  let d;
@@ -99,7 +112,7 @@ function addMsg(role,text,meta=''){
  $('#welcome').style.display='none';
  const div=document.createElement('div');div.className='msg '+role;div.dir='auto';
  if(role==='user'){div.textContent=text}
- else{div.innerHTML=(meta?`<div class="meta">${esc(meta)}</div>`:'')+`<div class="body">${renderRich(text)}</div><div class="msg-actions"><button class="chipbtn copy">${icon('copy')}نسخ</button></div>`;
+ else{text=stripLeaks(text);div.innerHTML=(meta?`<div class="meta">${esc(meta)}</div>`:'')+`<div class="body">${renderRich(text)}</div><div class="msg-actions"><button class="chipbtn copy">${icon('copy')}نسخ</button></div>`;
   div.querySelector('.copy').onclick=()=>navigator.clipboard.writeText(text).then(()=>toast('تم النسخ'));hydrateRich(div)}
  $('#messages').append(div);div.scrollIntoView({behavior:'smooth',block:'end'});return div;
 }
@@ -155,7 +168,7 @@ function stageHtml(j){
  const names=['فهم المتطلبات','البحث وجمع البيانات','كتابة المحتوى','المراجعة النهائية','اكتمل المشروع'];
  return names.map((n,i)=>`<div class="stage ${i<j.done?'done':'wait'}">${icon(i<j.done?'check':'history')}<span>${n}</span></div>`).join('');
 }
-function renderJobs(){$('#jobs').innerHTML=jobs.map(j=>`<div class="job"><b dir="auto">${esc(j.title)}</b>${stageHtml(j)}${j.result?'<hr>'+renderRich(j.result):''}</div>`).join('')||'<p>لا مهام بعد.</p>';$$('#jobs .copycode').forEach(b=>b.onclick=()=>navigator.clipboard.writeText(decodeURIComponent(b.dataset.code)))}
+function renderJobs(){$('#jobs').innerHTML=jobs.map(j=>`<div class="job"><b dir="auto">${esc(j.title)}</b>${stageHtml(j)}${j.result?'<hr>'+renderRich(stripLeaks(j.result)):''}</div>`).join('')||'<p>لا مهام بعد.</p>';$$('#jobs .copycode').forEach(b=>b.onclick=()=>navigator.clipboard.writeText(decodeURIComponent(b.dataset.code)))}
 async function startJob(text,fromChat=false){
  const job={id:Date.now(),title:text.slice(0,80),done:1,result:''};jobs.unshift(job);save();renderJobs();switchView('proactive');
  if(fromChat)addMsg('ai','هذا المشروع يحتاج بعض الوقت — جاري التنفيذ على الخادم، وتابع التقدم في تبويب المساعد الاستباقي.','المساعد الاستباقي');
@@ -317,5 +330,5 @@ greet();
 fetch(SERVER,{method:'POST',headers:{'Content-Type':'application/json'},body:'{"kind":"health"}'}).then(r=>r.json()).then(d=>$('#serverState').textContent=d.live?'الخادم متصل':'الخادم غير متاح').catch(()=>$('#serverState').textContent='وضع ضعف النت — الرسائل تُحفظ');
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
 $('#installBtn').onclick=async()=>{if(deferredInstall){deferredInstall.prompt()}else toast('من قائمة المتصفح اختر: تثبيت التطبيق / إضافة للشاشة الرئيسية')};
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js?v=2');
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js?v=3');
 renderChats();renderJobs();renderGallery();
