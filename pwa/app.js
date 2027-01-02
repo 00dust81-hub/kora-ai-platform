@@ -59,21 +59,29 @@ function cleanAnswer(t,userText){
  return t.trim();
 }
 async function serverCall(kind,payload,signal){
- const r=await fetch(SERVER,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind,payload}),signal});
+ let r;
+ try{r=await fetch(SERVER,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind,payload}),signal})}
+ catch(e){console.error('[Kora] API request failed:',e);throw e}
  const d=await r.json().catch(()=>({}));
- if(!r.ok)throw new Error(d.error||('HTTP '+r.status));
+ if(!r.ok){const e=new Error(d.error||('HTTP '+r.status));console.error('[Kora] API error:',e,d);throw e}
  return d;
 }
+function instantGreeting(text){
+ const t=text.trim().replace(/[.!؟?،,]/g,'').replace(/\s+/g,' ');
+ if(/^(مرحبا|مرحباً|هلا|أهلا|اهلا|السلام عليكم|صباح الخير|مساء الخير)$/.test(t))return 'مرحباً! كيف أقدر أساعدك اليوم؟';
+ if(/^(مرحبا|مرحباً|هلا|أهلا|اهلا)? ?(كيفك|كيكف|كيف حالك)( كويس)?$/.test(t)||t==='كيكف كويس')return 'أنا بخير، شكراً لسؤالك. كيفك أنت؟';
+ return '';
+}
 async function serverChat(text,tier,signal){
+ const greeting=tier===1?instantGreeting(text):'';
+ if(greeting){await new Promise(r=>setTimeout(r,250));return greeting}
  const ctx=tier===2?await liveContext(text,signal):'';
  const extra=[prefs.instructions?'تعليمات المستخدم: '+prefs.instructions:'',prefs.memory?'ذاكرة المستخدم: '+prefs.memory:''].filter(Boolean).join('\n');
  const base='أنت Kora. أجب بالعربية النقية فقط بنفس لهجة المستخدم، ممنوع خلط الإنجليزية في الشرح (الكود والمصطلحات التقنية فقط بالإنجليزية). لا تكرر، لا قوالب، لا تذكر اسم أي مزود أو محرك، ولا تذكر أسماء مكونات واجهة أو أيقونات برمجية بالإنجليزية أبدًا. افهم اللهجة الشامية والأخطاء الإملائية: «كيكف كويس» تعني كيفك، كويس؟ ورد عليها كتحية طبيعية.';
  const instruction=tier===1?base+' رد طبيعي مختصر جدًا.':tier===2?base+' أجب بدقة وعمق منظم مع أمثلة، واذكر المصدر إن وُجد في السياق.':base+' نفذ المشروع كاملًا بخطوات ونتائج عملية مفصلة.';
  const prompt=instruction+(extra?'\n'+extra:'')+(ctx?'\nسياق بحث حي:\n'+ctx:'')+'\nطلب المستخدم: '+text;
- let d;
- try{d=await serverCall('chat',{prompt},signal)}
- catch(e){if(signal?.aborted)throw e;await new Promise(r=>setTimeout(r,1200));d=await serverCall('chat',{prompt},signal)}
- if(!d.text)throw new Error(d.error||'empty');
+ const d=await serverCall('chat',{prompt},signal);
+ if(!d.text){const e=new Error(d.error||'empty response');console.error('[Kora] Empty API response:',d);throw e}
  return cleanAnswer(d.text,text);
 }
 /* markdown render: code, math, lists, headings */
@@ -120,13 +128,19 @@ function record(role,text){let c=chats.find(x=>x.id===currentChat);if(!c){c={id:
 function setSendState(busy){
  const b=$('#sendBtn');b.classList.toggle('stopping',busy);b.innerHTML=icon(busy?'stop':'send');b.setAttribute('aria-label',busy?'إيقاف التوليد':'إرسال');b.type=busy?'button':'submit';
 }
-async function deliver(item){
- const labels={1:'المساعد السريع',2:'التفكير العميق + البحث الحي',3:'المساعد الاستباقي'};
- const pending=document.createElement('div');pending.className='msg ai';
- pending.innerHTML=`<div class="meta">${labels[item.tier]}</div><div class="thinking"><i></i><i></i><i></i><span>جارٍ التفكير…</span></div>`;
- $('#welcome').style.display='none';$('#messages').append(pending);pending.scrollIntoView({behavior:'smooth',block:'end'});
+const tierLabels={1:'المساعد السريع',2:'التفكير العميق + البحث الحي',3:'المساعد الاستباقي'};
+function addTyping(tier){
+ $('#welcome').style.display='none';
+ const pending=document.createElement('div');pending.className='msg ai typing-bubble';pending.setAttribute('aria-label','جارٍ كتابة الرد');
+ pending.innerHTML=`<div class="meta">${tierLabels[tier]}</div><div class="thinking" role="status"><i></i><i></i><i></i><span>جارٍ التفكير…</span></div>`;
+ $('#messages').append(pending);pending.scrollIntoView({behavior:'smooth',block:'end'});return pending;
+}
+async function deliver(item,existingPending){
+ const labels=tierLabels;
+ document.querySelectorAll(`[data-queue-id="${CSS.escape(String(item.id))}"]`).forEach(e=>{if(e!==existingPending)e.remove()});
+ const pending=existingPending||addTyping(item.tier);pending.dataset.queueId=item.id;
  const ctrl=new AbortController();activeAbort=ctrl;setSendState(true);
- const timer=setTimeout(()=>ctrl.abort('timeout'),25000);
+ const timer=setTimeout(()=>ctrl.abort('timeout'),15000);
  try{
   const answer=await serverChat(item.text,item.tier,ctrl.signal);
   clearTimeout(timer);pending.remove();
@@ -138,15 +152,17 @@ async function deliver(item){
   div.querySelector('.copy').onclick=()=>navigator.clipboard.writeText(answer).then(()=>toast('تم النسخ'));
   record('ai',answer);await qDel(item.id);prefs.usage.msg++;save();return answer;
  }catch(e){
-  clearTimeout(timer);
+  clearTimeout(timer);console.error('[Kora] Chat delivery failed:',e);
   const stopped=ctrl.signal.aborted&&ctrl.signal.reason==='user';
   const timed=ctrl.signal.aborted&&ctrl.signal.reason==='timeout';
   if(!navigator.onLine&&!stopped&&!timed){
-   pending.innerHTML=`<div class="meta">${labels[item.tier]}</div><p>النت مقطوع، حفظت رسالتك وبترسل تلقائيًا عند رجوعه.</p>`;
+   await qAdd(item);
+   pending.innerHTML=`<div class="meta">${labels[item.tier]}</div><p>النت مقطوع، حفظت رسالتك وبترسل تلقائيًا عند رجوعه.</p><div class="msg-actions"><button class="chipbtn retry">${icon('retry')}إعادة المحاولة</button></div>`;
+   pending.querySelector('.retry').onclick=()=>deliver(item,pending);
    return null;
   }
   await qDel(item.id);
-  pending.innerHTML=`<div class="meta">${labels[item.tier]}</div><p>${stopped?'أوقفت التوليد.':timed?'طوّل الخادم أكثر من 25 ثانية.':'تعذر الوصول للخادم الآن.'}</p><div class="msg-actions"><button class="chipbtn retry">${icon('retry')}إعادة المحاولة</button></div>`;
+  pending.innerHTML=`<div class="meta">${labels[item.tier]}</div><p>${stopped?'أوقفت التوليد.':timed?'طوّل الرد أكثر من 15 ثانية، فأوقفت المحاولة.':'تعذر الحصول على رد الآن. تحقق من الاتصال وحاول مجددًا.'}</p><div class="msg-actions"><button class="chipbtn retry">${icon('retry')}إعادة المحاولة</button></div>`;
   pending.querySelector('.retry').onclick=()=>{pending.remove();const it={id:Date.now()+'-'+Math.random(),text:item.text,tier:item.tier};qAdd(it);deliver(it)};
   return null;
  }finally{if(activeAbort===ctrl){activeAbort=null;setSendState(false)}}
@@ -154,12 +170,19 @@ async function deliver(item){
 async function send(text){
  text=(text||'').trim();if(!text)return;
  $('#plusMenu').classList.add('hidden');
- addMsg('user',text);record('user',text);
+ addMsg('user',text);
  const tier=route(text);
- if(tier===3)return startJob(text,true);
+ const pending=addTyping(tier); /* immediate: screen is never blank after send */
+ record('user',text);
+ if(tier===3)return startJob(text,true,pending);
  const item={id:Date.now()+'-'+Math.random(),text,tier};
- if(!navigator.onLine){await qAdd(item);addMsg('ai','النت مقطوع، حفظت رسالتك وبترسل تلقائيًا عند رجوعه.');return}
- deliver(item);
+ if(!navigator.onLine){
+  pending.dataset.queueId=item.id;
+  pending.innerHTML=`<div class="meta">${tierLabels[tier]}</div><p>النت مقطوع، حفظت رسالتك وبترسل تلقائيًا عند رجوعه.</p><div class="msg-actions"><button class="chipbtn retry">${icon('retry')}إعادة المحاولة</button></div>`;
+  pending.querySelector('.retry').onclick=()=>deliver(item,pending);
+  qAdd(item);return;
+ }
+ deliver(item,pending);
 }
 async function flushQueue(){if(!navigator.onLine)return;for(const item of await qAll())await deliver(item)}
 addEventListener('online',()=>{toast('رجع النت، جارٍ إرسال المحفوظ');flushQueue()});
@@ -169,9 +192,9 @@ function stageHtml(j){
  return names.map((n,i)=>`<div class="stage ${i<j.done?'done':'wait'}">${icon(i<j.done?'check':'history')}<span>${n}</span></div>`).join('');
 }
 function renderJobs(){$('#jobs').innerHTML=jobs.map(j=>`<div class="job"><b dir="auto">${esc(j.title)}</b>${stageHtml(j)}${j.result?'<hr>'+renderRich(stripLeaks(j.result)):''}</div>`).join('')||'<p>لا مهام بعد.</p>';$$('#jobs .copycode').forEach(b=>b.onclick=()=>navigator.clipboard.writeText(decodeURIComponent(b.dataset.code)))}
-async function startJob(text,fromChat=false){
+async function startJob(text,fromChat=false,pending=null){
  const job={id:Date.now(),title:text.slice(0,80),done:1,result:''};jobs.unshift(job);save();renderJobs();switchView('proactive');
- if(fromChat)addMsg('ai','هذا المشروع يحتاج بعض الوقت — جاري التنفيذ على الخادم، وتابع التقدم في تبويب المساعد الاستباقي.','المساعد الاستباقي');
+ if(fromChat){if(pending)pending.remove();addMsg('ai','هذا المشروع يحتاج بعض الوقت — جاري التنفيذ على الخادم، وتابع التقدم في تبويب المساعد الاستباقي.','المساعد الاستباقي')}
  const ctrl=new AbortController();activeAbort=ctrl;setSendState(true);
  const timer=setTimeout(()=>ctrl.abort('timeout'),60000);
  const tick=setInterval(()=>{if(job.done<4){job.done++;save();renderJobs()}},4000);
@@ -179,7 +202,7 @@ async function startJob(text,fromChat=false){
   const answer=await serverChat(text,3,ctrl.signal);
   clearTimeout(timer);clearInterval(tick);job.done=5;job.result=answer;prefs.usage.job++;save();renderJobs();addMsg('ai',answer,'اكتمل المشروع');
   if(prefs.notify&&Notification?.permission==='granted')new Notification('اكتمل مشروعك في Kora');
- }catch(e){clearTimeout(timer);clearInterval(tick);job.result='تعذر إكمال المشروع الآن، جرّب إعادة التفويض.';save();renderJobs()}
+ }catch(e){console.error('[Kora] Project failed:',e);clearTimeout(timer);clearInterval(tick);job.result='تعذر إكمال المشروع الآن، جرّب إعادة التفويض.';save();renderJobs()}
  finally{if(activeAbort===ctrl){activeAbort=null;setSendState(false)}}
 }
 /* views */
@@ -327,8 +350,8 @@ $('#imageForm').onsubmit=async e=>{
 /* greeting, health, PWA */
 function greet(){const h=new Date().getHours();$('#greeting').textContent=(h<12?'صباح الخير':h<18?'نهارك سعيد':'مساء الخير')+(prefs.name?' '+prefs.name:'')+'، أنا Kora'}
 greet();
-fetch(SERVER,{method:'POST',headers:{'Content-Type':'application/json'},body:'{"kind":"health"}'}).then(r=>r.json()).then(d=>$('#serverState').textContent=d.live?'الخادم متصل':'الخادم غير متاح').catch(()=>$('#serverState').textContent='وضع ضعف النت — الرسائل تُحفظ');
+fetch(SERVER,{method:'POST',headers:{'Content-Type':'application/json'},body:'{"kind":"health"}'}).catch(e=>console.error('[Kora] Health check failed:',e));
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});
 $('#installBtn').onclick=async()=>{if(deferredInstall){deferredInstall.prompt()}else toast('من قائمة المتصفح اختر: تثبيت التطبيق / إضافة للشاشة الرئيسية')};
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js?v=3');
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js?v=4');
 renderChats();renderJobs();renderGallery();
